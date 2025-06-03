@@ -1,0 +1,48 @@
+
+{% extends "base.html" %}
+
+{% block title %}Formations - Portail Orientation{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-graduation-cap"></i> Formations Disponibles en Tunisie
+            </h2>
+            
+            {% for domaine, formation_list in formations.items() %}
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0 text-capitalize">{{ domaine }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for formation in formation_list %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card border-success">
+                                <div class="card-body">
+                                    <h6 class="card-title text-success">{{ formation.nom }}</h6>
+                                    <p class="card-text">
+                                        <i class="fas fa-clock"></i> Durée: {{ formation.durée }}<br>
+                                        <i class="fas fa-map-marker-alt"></i> Lieu: {{ formation.lieu }}
+                                    </p>
+                                    <button class="btn btn-outline-success btn-sm">Plus d'infos</button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> 
+                <strong>Besoin d'aide?</strong> Utilisez notre <a href="/questionnaire">test psychotechnique</a> 
+                pour découvrir les formations qui vous correspondent le mieux!
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

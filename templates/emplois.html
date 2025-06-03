@@ -1,0 +1,52 @@
+
+{% extends "base.html" %}
+
+{% block title %}Emplois - Portail Orientation{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-briefcase"></i> Offres d'Emploi Récentes
+            </h2>
+            
+            <div class="row">
+                {% for offre in offres %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">{{ offre.titre }}</h5>
+                            <h6 class="card-subtitle mb-2 text-muted">{{ offre.entreprise }}</h6>
+                            <p class="card-text">
+                                <i class="fas fa-map-marker-alt"></i> {{ offre.lieu }}<br>
+                                <span class="badge 
+                                    {% if offre.type == 'CDI' %}bg-success
+                                    {% elif offre.type == 'CDD' %}bg-warning
+                                    {% else %}bg-info{% endif %}">
+                                    {{ offre.type }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-primary btn-sm">Postuler</button>
+                            <button class="btn btn-outline-secondary btn-sm">Sauvegarder</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="text-center mt-4">
+                <button class="btn btn-primary">Voir Plus d'Offres</button>
+            </div>
+            
+            <div class="alert alert-warning mt-4">
+                <i class="fas fa-exclamation-triangle"></i> 
+                <strong>Conseil:</strong> Complétez votre <a href="/questionnaire">profil psychotechnique</a> 
+                pour recevoir des offres personnalisées!
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

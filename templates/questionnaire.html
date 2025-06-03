@@ -1,0 +1,149 @@
+
+{% extends "base.html" %}
+
+{% block title %}Test Psychotechnique - Portail Orientation{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-clipboard-list"></i> Test Psychotechnique d'Orientation
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Répondez aux questions suivantes pour découvrir les métiers qui vous correspondent le mieux.</p>
+                    
+                    <form id="questionnaireForm">
+                        {% for question in questions %}
+                        <div class="mb-4">
+                            <h6 class="fw-bold">{{ loop.index }}. {{ question.question }}</h6>
+                            {% for option in question.options %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="question_{{ question.id }}" 
+                                       id="q{{ question.id }}_{{ loop.index0 }}" value="{{ loop.index0 }}">
+                                <label class="form-check-label" for="q{{ question.id }}_{{ loop.index0 }}">
+                                    {{ option }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <hr>
+                        {% endfor %}
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-analytics"></i> Analyser mes Réponses
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div id="results" class="card mt-4" style="display: none;">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Vos Résultats</h5>
+                </div>
+                <div class="card-body" id="resultsContent">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('questionnaireForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const responses = [];
+    
+    // Collecter les réponses
+    for (let i = 1; i <= {{ questions|length }}; i++) {
+        const answer = formData.get(`question_${i}`);
+        if (answer !== null) {
+            responses.push(parseInt(answer));
+        }
+    }
+    
+    if (responses.length !== {{ questions|length }}) {
+        alert('Veuillez répondre à toutes les questions.');
+        return;
+    }
+    
+    // Envoyer les réponses pour analyse
+    fetch('/api/analyze', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ responses: responses })
+    })
+    .then(response => response.json())
+    .then(data => {
+        displayResults(data);
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('Une erreur s\'est produite lors de l\'analyse.');
+    });
+});
+
+function displayResults(data) {
+    const resultsDiv = document.getElementById('results');
+    const contentDiv = document.getElementById('resultsContent');
+    
+    let html = `
+        <h6><i class="fas fa-bullseye"></i> Domaine Recommandé: <span class="badge bg-primary">${data.domaine}</span></h6>
+        <hr>
+    `;
+    
+    if (data.metiers && data.metiers.length > 0) {
+        html += '<h6><i class="fas fa-briefcase"></i> Métiers Suggérés:</h6>';
+        html += '<div class="row">';
+        data.metiers.forEach(metier => {
+            html += `
+                <div class="col-md-6 mb-3">
+                    <div class="card border-info">
+                        <div class="card-body">
+                            <h6 class="card-title text-info">${metier.nom}</h6>
+                            <p class="card-text small">${metier.description}</p>
+                            <span class="badge bg-info">${metier.niveau}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+    }
+    
+    if (data.formations && data.formations.length > 0) {
+        html += '<hr><h6><i class="fas fa-graduation-cap"></i> Formations Recommandées:</h6>';
+        data.formations.forEach(formation => {
+            html += `
+                <div class="alert alert-info mb-2">
+                    <strong>${formation.nom}</strong> - ${formation.durée}<br>
+                    <small><i class="fas fa-map-marker-alt"></i> ${formation.lieu}</small>
+                </div>
+            `;
+        });
+    }
+    
+    html += `
+        <hr>
+        <div class="text-center">
+            <a href="/formations" class="btn btn-success me-2">Voir Plus de Formations</a>
+            <a href="/emplois" class="btn btn-warning">Chercher des Emplois</a>
+        </div>
+    `;
+    
+    contentDiv.innerHTML = html;
+    resultsDiv.style.display = 'block';
+    resultsDiv.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+{% endblock %}

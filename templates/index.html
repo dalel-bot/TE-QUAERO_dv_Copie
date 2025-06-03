@@ -1,0 +1,80 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 mb-4">Trouve Ton Métier Idéal</h1>
+        <p class="lead mb-4">Portail d'orientation professionnelle pour les jeunes Tunisiens de 12 à 35 ans</p>
+        <a href="/questionnaire" class="btn btn-light btn-lg me-3">
+            <i class="fas fa-clipboard-list"></i> Commencer le Test
+        </a>
+        <a href="/chat" class="btn btn-outline-light btn-lg">
+            <i class="fas fa-comments"></i> Parler au Chatbot
+        </a>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Test Psychotechnique</h5>
+                    <p class="card-text">Découvrez vos aptitudes et préférences professionnelles grâce à notre questionnaire scientifique.</p>
+                    <a href="/questionnaire" class="btn btn-primary">Commencer</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-graduation-cap fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Formations</h5>
+                    <p class="card-text">Explorez les formations disponibles en Tunisie adaptées à votre profil et vos objectifs.</p>
+                    <a href="/formations" class="btn btn-success">Explorer</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-briefcase fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Offres d'Emploi</h5>
+                    <p class="card-text">Trouvez des opportunités de travail qui correspondent à votre profil et vos compétences.</p>
+                    <a href="/emplois" class="btn btn-warning">Voir les offres</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-light py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Pourquoi Choisir Notre Portail?</h2>
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <i class="fas fa-chart-line fa-2x text-info mb-2"></i>
+                <h6>Analyse Scientifique</h6>
+                <p class="small">Tests basés sur des méthodes psychotechniques éprouvées</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <i class="fas fa-map-marked-alt fa-2x text-danger mb-2"></i>
+                <h6>Spécialisé Tunisie</h6>
+                <p class="small">Adapté au marché du travail et formations tunisiennes</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <i class="fas fa-users fa-2x text-success mb-2"></i>
+                <h6>Pour les Jeunes</h6>
+                <p class="small">Conçu spécialement pour les 12-35 ans</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <i class="fas fa-robot fa-2x text-purple mb-2"></i>
+                <h6>IA Conversationnelle</h6>
+                <p class="small">Chatbot intelligent pour vous guider</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
