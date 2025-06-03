@@ -1,0 +1,69 @@
+1. Questions sur la personnalité et les centres d’intérêts
+
+Qu’est-ce qui te passionne ? (ex : sport, art, technologie, animaux, etc.)
+
+Quels sont tes loisirs ou activités préférées ?
+
+Préfères-tu travailler seul ou en équipe ?
+
+Es-tu plutôt créatif, logique, manuel, ou social ?
+
+Qu’est-ce qui te fait vibrer dans la vie ?
+
+2. Questions sur les compétences et les matières scolaires
+
+Quelles sont les matières que tu préfères à l’école ? Celles dans lesquelles tu réussis le mieux ?
+
+As-tu des compétences particulières (ex : langues, informatique, organisation, communication) ?
+
+As-tu déjà eu des expériences (stages, bénévolat, jobs) qui t’ont plu ou déplu ?
+
+3. Questions sur les aspirations et les valeurs
+
+Où te vois-tu dans cinq ou dix ans ?
+
+Qu’est-ce que « réussir ta vie » signifie pour toi ?
+
+Préfères-tu avoir un métier stable, créatif, utile à la société, bien payé, ou autre ?
+
+Qu’est-ce qui te manque dans tes expériences actuelles ou passées ?
+
+4. Questions sur les préférences d’environnement de travail
+
+Préfères-tu travailler en intérieur ou en extérieur ?
+
+Aimes-tu le contact avec le public ou préfères-tu un travail plus discret ?
+
+Es-tu prêt à étudier longtemps ou préfères-tu une formation courte ?
+
+Peux-tu envisager de travailler loin de chez toi ?
+
+5. Questions sur la mobilité et les contraintes personnelles
+
+Es-tu prêt à déménager pour tes études ou ton futur métier ?
+
+As-tu des contraintes personnelles à prendre en compte (mobilité, santé, famille) ?
+
+6. Questions inspirées du modèle RIASEC
+Le test JobIRL utilise le modèle RIASEC, qui classe les personnalités en six profils : Réaliste, Investigateur, Artistique, Social, Entreprenant, Conventionnel. Les questions visent à déterminer dans quelle catégorie le jeune se situe, par exemple :
+
+Aimes-tu résoudre des problèmes concrets ?
+
+Es-tu attiré par l’expression artistique ?
+
+Te sens-tu à l’aise pour diriger ou convaincre les autres ?
+
+Exemple de questions concrètes utilisées par Hello Charly et d’autres chatbots :
+« C’est quoi, pour toi, réussir ta vie ? »
+
+« Qu’est-ce qui te fait vibrer ? »
+
+« Tu te vois faire des études courtes ou longues ? »
+
+« Tu peux étudier loin de chez toi ? »
+
+« Quels sont tes centres d’intérêts ? »
+
+« Quelles sont tes compétences ? »
+
+« Où te vois-tu dans cinq ou dix ans ? »
