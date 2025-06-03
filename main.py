@@ -39,162 +39,118 @@ questions_psychotechniques = [
         "type": "geographic"
     },
     
-    # 1. Questions sur la personnalité et les centres d'intérêts
+    # Questions sur la personnalité et centres d'intérêts
     {
         "id": 5,
-        "question": "Qu'est-ce qui te passionne ? (ex : sport, art, technologie, animaux, etc.)",
+        "question": "Qu'est-ce qui te passionne le plus?",
         "options": ["Sport et activités physiques", "Art et créativité", "Technologie et sciences", "Animaux et nature", "Relations humaines et communication", "Commerce et entreprise"],
         "type": "personality"
     },
     {
         "id": 6,
-        "question": "Quels sont tes loisirs ou activités préférées ?",
+        "question": "Quels sont tes loisirs préférés?",
         "options": ["Lecture et écriture", "Jeux vidéo et informatique", "Activités manuelles et bricolage", "Musique et spectacles", "Sport et compétition", "Voyages et découvertes"],
         "type": "interests"
     },
     {
         "id": 7,
-        "question": "Préfères-tu travailler seul ou en équipe ?",
-        "options": ["Seul(e), de manière autonome", "En petite équipe (2-5 personnes)", "En grande équipe (6+ personnes)", "Alternance entre seul et en équipe"],
+        "question": "Préfères-tu travailler:",
+        "options": ["Seul(e), de manière autonome", "En petite équipe", "En grande équipe", "Alternance entre seul et en équipe"],
         "type": "work_style"
     },
     {
         "id": 8,
-        "question": "Es-tu plutôt créatif, logique, manuel, ou social ?",
+        "question": "Tu te considères plutôt comme:",
         "options": ["Créatif(ve) et imaginatif(ve)", "Logique et analytique", "Manuel(le) et pratique", "Social(e) et communicatif(ve)", "Organisé(e) et méthodique"],
         "type": "riasec"
     },
+    
+    # Questions sur les compétences
     {
         "id": 9,
-        "question": "Qu'est-ce qui te fait vibrer dans la vie ?",
-        "options": ["Créer quelque chose de nouveau", "Aider les autres", "Résoudre des problèmes complexes", "Découvrir et apprendre", "Diriger et organiser", "Construire de mes mains"],
-        "type": "motivation"
-    },
-    
-    # 2. Questions sur les compétences et les matières scolaires
-    {
-        "id": 10,
-        "question": "Quelles sont les matières que tu préfères à l'école ? Celles dans lesquelles tu réussis le mieux ?",
+        "question": "Quelles matières préfères-tu à l'école?",
         "options": ["Mathématiques et sciences", "Langues et littérature", "Arts et design", "Sport et éducation physique", "Histoire et géographie", "Informatique et technologie"],
         "type": "subjects"
     },
     {
-        "id": 11,
-        "question": "As-tu des compétences particulières (ex : langues, informatique, organisation, communication) ?",
+        "id": 10,
+        "question": "As-tu des compétences particulières?",
         "options": ["Langues étrangères", "Informatique et programmation", "Communication et présentation", "Organisation et gestion", "Arts et créativité", "Techniques manuelles"],
         "type": "skills"
     },
     {
-        "id": 12,
-        "question": "As-tu déjà eu des expériences (stages, bénévolat, jobs) qui t'ont plu ou déplu ?",
-        "options": ["Oui, stage dans le domaine qui m'intéresse", "Oui, job d'été très enrichissant", "Oui, bénévolat associatif passionnant", "Oui, mais expérience décevante", "Non, aucune expérience", "Oui, aide familiale"],
+        "id": 11,
+        "question": "As-tu déjà eu des expériences professionnelles?",
+        "options": ["Oui, stage dans le domaine qui m'intéresse", "Oui, job d'été ou saisonnier", "Oui, bénévolat associatif", "Non, aucune expérience", "Oui, aide familiale"],
         "type": "experience"
     },
     
-    # 3. Questions sur les aspirations et les valeurs
+    # Questions sur les aspirations
     {
-        "id": 13,
-        "question": "Où te vois-tu dans cinq ou dix ans ?",
-        "options": ["Dans un emploi stable avec sécurité", "En tant qu'entrepreneur", "Dans un métier créatif et libre", "Aidant les autres et la société", "Voyageant pour le travail", "Dirigeant une équipe ou entreprise"],
+        "id": 12,
+        "question": "Où te vois-tu dans 5-10 ans?",
+        "options": ["Dans un emploi stable avec sécurité", "En tant qu'entrepreneur", "Dans un métier créatif", "Aidant les autres", "Voyageant pour le travail", "Dirigeant une équipe"],
         "type": "aspirations"
     },
     {
-        "id": 14,
-        "question": "Qu'est-ce que « réussir ta vie » signifie pour toi ?",
-        "options": ["Avoir un bon salaire et sécurité financière", "Être utile à la société", "Avoir du temps libre et équilibre", "Être reconnu dans son domaine", "Avoir une famille épanouie", "Créer quelque chose d'impactant"],
+        "id": 13,
+        "question": "Pour toi, réussir sa vie c'est:",
+        "options": ["Avoir un bon salaire", "Être utile à la société", "Avoir du temps libre", "Être reconnu dans son domaine", "Avoir un équilibre vie pro/perso", "Créer quelque chose de nouveau"],
         "type": "values"
     },
     {
-        "id": 15,
-        "question": "Préfères-tu avoir un métier stable, créatif, utile à la société, bien payé, ou autre ?",
+        "id": 14,
+        "question": "Quel type de métier préfères-tu?",
         "options": ["Stable avec horaires réguliers", "Créatif avec liberté", "Utile à la société", "Bien rémunéré", "Avec beaucoup de contacts", "Technique et spécialisé"],
         "type": "job_preference"
     },
-    {
-        "id": 16,
-        "question": "Qu'est-ce qui te manque dans tes expériences actuelles ou passées ?",
-        "options": ["Plus de créativité", "Plus de contact humain", "Plus de défis techniques", "Plus d'autonomie", "Plus de reconnaissance", "Plus de sens/utilité"],
-        "type": "missing_elements"
-    },
     
-    # 4. Questions sur les préférences d'environnement de travail
+    # Questions environnement de travail
     {
-        "id": 17,
-        "question": "Préfères-tu travailler en intérieur ou en extérieur ?",
+        "id": 15,
+        "question": "Préfères-tu travailler:",
         "options": ["En intérieur, dans un bureau", "En extérieur, dans la nature", "Alternance intérieur/extérieur", "Dans un atelier ou laboratoire", "À domicile", "En déplacement constant"],
         "type": "environment"
     },
     {
-        "id": 18,
-        "question": "Aimes-tu le contact avec le public ou préfères-tu un travail plus discret ?",
-        "options": ["J'adore le contact avec le public", "J'aime bien de temps en temps", "Je préfère un travail discret", "Peu importe", "Seulement avec des collègues"],
+        "id": 16,
+        "question": "Le contact avec le public:",
+        "options": ["J'adore ça, c'est essentiel", "J'aime bien de temps en temps", "Je préfère éviter", "Peu importe", "Seulement avec des collègues"],
         "type": "social_contact"
     },
     {
-        "id": 19,
-        "question": "Es-tu prêt à étudier longtemps ou préfères-tu une formation courte ?",
+        "id": 17,
+        "question": "Concernant la durée d'études:",
         "options": ["Formation courte (1-2 ans max)", "Formation moyenne (3-4 ans)", "Études longues (5 ans et plus)", "Formation en alternance", "Auto-formation", "Peu importe la durée"],
         "type": "study_duration"
     },
+    
+    # Questions mobilité
     {
-        "id": 20,
-        "question": "Peux-tu envisager de travailler loin de chez toi ?",
+        "id": 18,
+        "question": "Es-tu prêt(e) à travailler loin de chez toi?",
         "options": ["Oui, n'importe où en Tunisie", "Oui, dans ma région", "Seulement dans ma ville", "À l'étranger aussi", "Non, proche de chez moi"],
         "type": "mobility"
     },
     
-    # 5. Questions sur la mobilité et les contraintes personnelles
+    # Questions RIASEC spécifiques
     {
-        "id": 21,
-        "question": "Es-tu prêt à déménager pour tes études ou ton futur métier ?",
-        "options": ["Oui, sans problème", "Oui, mais dans la région", "Seulement pour des études", "Seulement pour un emploi exceptionnel", "Non, je préfère rester"],
-        "type": "relocation"
-    },
-    {
-        "id": 22,
-        "question": "As-tu des contraintes personnelles à prendre en compte (mobilité, santé, famille) ?",
-        "options": ["Aucune contrainte particulière", "Contraintes familiales", "Contraintes de santé", "Contraintes financières", "Contraintes de transport", "Autres contraintes"],
-        "type": "constraints"
-    },
-    
-    # 6. Questions inspirées du modèle RIASEC
-    {
-        "id": 23,
-        "question": "Aimes-tu résoudre des problèmes concrets ?",
+        "id": 19,
+        "question": "Aimes-tu résoudre des problèmes concrets et pratiques?",
         "options": ["Oui, j'adore les défis techniques", "Parfois, selon le problème", "Non, je préfère les idées abstraites", "Seulement en équipe"],
         "type": "riasec_realistic"
     },
     {
-        "id": 24,
-        "question": "Es-tu attiré par l'expression artistique ?",
+        "id": 20,
+        "question": "Es-tu attiré(e) par l'expression artistique?",
         "options": ["Oui, c'est ma passion", "J'aime apprécier l'art", "Un peu, en loisir", "Non, pas du tout"],
         "type": "riasec_artistic"
     },
     {
-        "id": 25,
-        "question": "Te sens-tu à l'aise pour diriger ou convaincre les autres ?",
+        "id": 21,
+        "question": "Te sens-tu à l'aise pour diriger ou convaincre les autres?",
         "options": ["Oui, c'est naturel chez moi", "Parfois, selon le contexte", "Non, je préfère suivre", "J'aimerais apprendre"],
         "type": "riasec_enterprising"
-    },
-    
-    # Questions additionnelles pour identifier les centres d'intérêt
-    {
-        "id": 26,
-        "question": "Qu'aimes-tu faire pendant ton temps libre ?",
-        "options": ["Activités créatives (dessin, musique, écriture)", "Activités sportives ou physiques", "Jeux et technologies", "Lecture et apprentissage", "Sorties et socialisation", "Bricolage et construction"],
-        "type": "free_time"
-    },
-    {
-        "id": 27,
-        "question": "Quelles tâches te donnent de l'énergie (et lesquelles t'ennuient) ?",
-        "options": ["Créer et innover", "Analyser et résoudre", "Aider et conseiller", "Organiser et planifier", "Construire et réparer", "Diriger et décider"],
-        "type": "energizing_tasks"
-    },
-    {
-        "id": 28,
-        "question": "Si tu pouvais passer une journée dans n'importe quel métier, lequel choisirais-tu ?",
-        "options": ["Médecin ou infirmier", "Ingénieur ou développeur", "Artiste ou designer", "Entrepreneur ou manager", "Enseignant ou formateur", "Technicien ou artisan"],
-        "type": "dream_job"
     }
 ]
 
@@ -290,13 +246,13 @@ def analyze_responses():
         profil['ville'] = questions_psychotechniques[3]['options'][responses[3]] if responses[3] < len(questions_psychotechniques[3]['options']) else None
     
     # Extraire les réponses sur la personnalité et les préférences
-    if len(responses) >= 28:
+    if len(responses) >= 21:
         profil['passion'] = questions_psychotechniques[4]['options'][responses[4]] if responses[4] < len(questions_psychotechniques[4]['options']) else None
         profil['style_travail'] = questions_psychotechniques[6]['options'][responses[6]] if responses[6] < len(questions_psychotechniques[6]['options']) else None
         profil['personnalite'] = questions_psychotechniques[7]['options'][responses[7]] if responses[7] < len(questions_psychotechniques[7]['options']) else None
-        profil['aspirations'] = questions_psychotechniques[12]['options'][responses[12]] if responses[12] < len(questions_psychotechniques[12]['options']) else None
-        profil['valeurs'] = questions_psychotechniques[13]['options'][responses[13]] if responses[13] < len(questions_psychotechniques[13]['options']) else None
-        profil['mobilite'] = questions_psychotechniques[19]['options'][responses[19]] if responses[19] < len(questions_psychotechniques[19]['options']) else None
+        profil['aspirations'] = questions_psychotechniques[11]['options'][responses[11]] if responses[11] < len(questions_psychotechniques[11]['options']) else None
+        profil['valeurs'] = questions_psychotechniques[12]['options'][responses[12]] if responses[12] < len(questions_psychotechniques[12]['options']) else None
+        profil['mobilite'] = questions_psychotechniques[17]['options'][responses[17]] if responses[17] < len(questions_psychotechniques[17]['options']) else None
     
     # Analyse RIASEC et recommandations
     scores_riasec = {
@@ -309,7 +265,7 @@ def analyze_responses():
     }
     
     # Calculer les scores RIASEC basés sur les réponses
-    if len(responses) >= 28:
+    if len(responses) >= 21:
         # Question 5 (passion)
         passion_map = {
             0: 'realistic',    # Sport
@@ -333,53 +289,17 @@ def analyze_responses():
         if responses[7] in personality_map:
             scores_riasec[personality_map[responses[7]]] += 2
         
-        # Question 9 (ce qui fait vibrer)
-        vibration_map = {
-            0: 'artistic',     # Créer
-            1: 'social',       # Aider
-            2: 'investigative', # Résoudre
-            3: 'investigative', # Découvrir
-            4: 'enterprising',  # Diriger
-            5: 'realistic'     # Construire
-        }
-        if responses[8] in vibration_map:
-            scores_riasec[vibration_map[responses[8]]] += 2
-        
-        # Question 23 (problèmes concrets) - Réaliste
-        if responses[22] == 0:  # "Oui, j'adore les défis techniques"
+        # Question 19 (problèmes concrets) - Réaliste
+        if responses[18] == 0:  # "Oui, j'adore les défis techniques"
             scores_riasec['realistic'] += 2
         
-        # Question 24 (expression artistique) - Artistique
-        if responses[23] == 0:  # "Oui, c'est ma passion"
+        # Question 20 (expression artistique) - Artistique
+        if responses[19] == 0:  # "Oui, c'est ma passion"
             scores_riasec['artistic'] += 2
         
-        # Question 25 (diriger/convaincre) - Entreprenant
-        if responses[24] == 0:  # "Oui, c'est naturel chez moi"
+        # Question 21 (diriger/convaincre) - Entreprenant
+        if responses[20] == 0:  # "Oui, c'est naturel chez moi"
             scores_riasec['enterprising'] += 2
-        
-        # Question 27 (tâches énergisantes)
-        energy_map = {
-            0: 'artistic',     # Créer
-            1: 'investigative', # Analyser
-            2: 'social',       # Aider
-            3: 'conventional', # Organiser
-            4: 'realistic',    # Construire
-            5: 'enterprising'  # Diriger
-        }
-        if responses[26] in energy_map:
-            scores_riasec[energy_map[responses[26]]] += 2
-        
-        # Question 28 (métier d'un jour)
-        dream_map = {
-            0: 'social',       # Médecin
-            1: 'investigative', # Ingénieur
-            2: 'artistic',     # Artiste
-            3: 'enterprising', # Entrepreneur
-            4: 'social',       # Enseignant
-            5: 'realistic'     # Technicien
-        }
-        if responses[27] in dream_map:
-            scores_riasec[dream_map[responses[27]]] += 3  # Plus de poids pour cette question
     
     # Déterminer le profil RIASEC dominant
     profil_dominant = max(scores_riasec.items(), key=lambda x: x[1])[0]
