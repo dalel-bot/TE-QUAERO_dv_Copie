@@ -422,41 +422,41 @@ def chat_bot():
     if any(keyword in message for keyword in ['bonjour', 'salut', 'hello', 'ahla', 'salem']) and not session['conversation_started']:
         session['conversation_started'] = True
         return jsonify({
-            'response': 'Ahla w sahla ! 😊 Ana 9a3ed nhki m3ak bech nsa3dek tla9i métier illi ynasbek. Bech nhkiw ki zemal, w5ala9 ?',
+            'response': 'Salut ! 😊 Je suis là pour t\'aider à trouver le métier qui te correspond. On discute tranquillement ensemble ?',
             'quick_replies': [
-                'Yalla bina !',
-                'W5ala9, ena m3ak',
-                'Parfait sahbi !',
+                'Parfait !',
+                'D\'accord',
+                'Allons-y',
                 'Commençons'
             ]
         })
     
     # Démarrer l'orientation interactive
-    elif any(keyword in message for keyword in ['yalla', 'w5ala9', 'ena', 'parfait', 'commençons', 'métier', 'orientation']) and session['step'] == 0:
+    elif any(keyword in message for keyword in ['parfait', 'accord', 'allons', 'commençons', 'métier', 'orientation']) and session['step'] == 0:
         session['step'] = 1
         return jsonify({
-            'response': 'Barsha 3yanek ! 🎉 Bon, awel 7aja, enti rajel walla mar2a ? Bech na3ref kifeh nhki m3ak !',
+            'response': 'Super ! 🎉 Première chose, tu es un homme ou une femme ? Juste pour savoir comment m\'adresser à toi.',
             'quick_replies': [
-                'Ana rajel',
-                'Ana bint',
-                'Chfama ?'
+                'Je suis un homme',
+                'Je suis une femme',
+                'Peu importe'
             ]
         })
     
     # Question 1: Genre
     elif session['step'] == 1:
-        if 'rajel' in message or 'mec' in message or 'garçon' in message or 'homme' in message:
+        if 'homme' in message or 'garçon' in message:
             session['answers']['genre'] = 'homme'
-            pronoun = 'sahbi'
-        elif 'bint' in message or 'fille' in message or 'femme' in message:
+            pronoun = 'mon ami'
+        elif 'femme' in message or 'fille' in message:
             session['answers']['genre'] = 'femme'
-            pronoun = 'sahbti'
+            pronoun = 'ma amie'
         else:
-            pronoun = 'khouya'
+            pronoun = 'mon ami(e)'
         
         session['step'] = 2
         return jsonify({
-            'response': f'Barcha mezyen {pronoun} ! Tawa 9addeh 3omrek ? Bech na3ref win enti f parcours mte3ek.',
+            'response': f'Parfait {pronoun} ! Maintenant, quel âge as-tu ? Ça m\'aide à mieux comprendre où tu en es dans ton parcours.',
             'quick_replies': [
                 '12-15 ans',
                 '16-19 ans', 
@@ -471,14 +471,14 @@ def chat_bot():
         session['step'] = 3
         
         if '12-15' in message or '16-19' in message:
-            age_comment = "Ah behi, mazelet f collège/lycée ! Mezyen bech tfaker f isti9balek."
+            age_comment = "D\'accord, tu es encore au collège/lycée ! C\'est le bon moment pour réfléchir à ton avenir."
         elif '20-25' in message:
-            age_comment = "Super, enti f 3omr études walla awel 5edma !"
+            age_comment = "Super, tu es dans l\'âge des études ou du premier travail !"
         else:
-            age_comment = "Génial, 3andek expérience f 7ayetek, hetha bech ysa3edna !"
+            age_comment = "Parfait, tu as déjà de l\'expérience dans la vie, ça va nous aider !"
         
         return jsonify({
-            'response': f'{age_comment} W niveau études, winek tawa ?',
+            'response': f'{age_comment} Et côté études, où en es-tu actuellement ?',
             'quick_replies': [
                 'Collège',
                 'Lycée', 
@@ -493,13 +493,13 @@ def chat_bot():
         session['answers']['education'] = message
         session['step'] = 4
         return jsonify({
-            'response': 'Cool ! W enti ta3ich f anhi blasa ? Hetha bech ysa3edni na9treh 3lik 7ajet 9rib menek.',
+            'response': 'Cool ! Et tu habites dans quelle ville ? Ça m\'aide à te proposer des choses près de chez toi.',
             'quick_replies': [
                 'Tunis',
                 'Sfax',
                 'Sousse', 
                 'Monastir',
-                'Blasa okhra'
+                'Autre ville'
             ]
         })
     
@@ -508,14 +508,14 @@ def chat_bot():
         session['answers']['ville'] = message
         session['step'] = 5
         return jsonify({
-            'response': 'Parfait ! Bon tawa, 9olli b sara7a : chnowa illi ya3mel fiki/fik ta7es ? Chnowa illi t7eb vraiment ?',
+            'response': 'Parfait ! Maintenant, dis-moi franchement : qu\'est-ce qui te passionne vraiment ? Qu\'est-ce que tu aimes faire ?',
             'quick_replies': [
-                'Sport w 7araka',
-                'Art w créativité',
-                'Techno w sciences',
-                '7ayawanet w tabi3a',
-                'Nhki m3a nas',
-                'Business w tijara'
+                'Sport et mouvement',
+                'Art et créativité',
+                'Technologie et sciences',
+                'Animaux et nature',
+                'Parler avec les gens',
+                'Business et commerce'
             ]
         })
     
@@ -539,14 +539,14 @@ def chat_bot():
             passion_response = "L'esprit entrepreneur, j'aime ! "
         
         return jsonify({
-            'response': f'{passion_response}W sinon, f wa9t faragh mte3ek, chnowa illi t7eb ta3mel ? Hobbies mte3ek, activités illi t7ebhom ?',
+            'response': f'{passion_response}Et sinon, dans ton temps libre, qu\'est-ce que tu aimes faire ? Quels sont tes hobbies, tes activités préférées ?',
             'quick_replies': [
-                '9raya w ketba',
-                'Jeux vidéo w PC',
-                'Na5dem b ydayya',
-                'Musique w spectacles',
-                'Sport w compétition',
-                'Voyage w découverte'
+                'Lecture et écriture',
+                'Jeux vidéo et PC',
+                'Travail manuel',
+                'Musique et spectacles',
+                'Sport et compétition',
+                'Voyage et découverte'
             ]
         })
     
@@ -555,12 +555,12 @@ def chat_bot():
         session['answers']['loisirs'] = message
         session['step'] = 7
         return jsonify({
-            'response': 'Cool ! So2al mohim : t7eb te5dem kifeh ? Wa7dek tranquille, walla m3a nas okhra ?',
+            'response': 'Cool ! Question importante : tu préfères travailler comment ? Seul(e) tranquille, ou plutôt avec d\'autres personnes ?',
             'quick_replies': [
-                'Wa7di, tranquille',
-                'M3a équipe sghira',
-                'M3a équipe kbira',
-                'Ya3temed 3al projet'
+                'Seul(e), tranquille',
+                'Avec une petite équipe',
+                'Avec une grande équipe',
+                'Ça dépend du projet'
             ]
         })
     
@@ -636,25 +636,25 @@ def chat_bot():
         analysis = analyze_conversation_profile(session['answers'])
         
         return jsonify({
-            'response': f'''Waouh, merci 3al discussion hedhika ! 🎯
+            'response': f'''Excellent, merci pour cette discussion ! 🎯
 
-Min illi 9otli, na7silek bech t7eb barcha hal métiers :
+D\'après ce que tu m\'as dit, je pense que tu aimerais beaucoup ces métiers :
 
-🔥 **Recommendations mte3i lik :**
+🔥 **Mes recommandations pour toi :**
 {analysis['recommendations']}
 
-🎓 **Formations illi ye9edin ynasboulek :**
+🎓 **Formations qui pourraient te convenir :**
 {analysis['formations']}
 
-💡 **Nasiha mte3i lik :**
+💡 **Mon conseil :**
 {analysis['conseil']}
 
-T7eb nhkiw 3an métier m3ayyen ? Walla 3andek as2ila okhra ?''',
+Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions ?''',
             'quick_replies': [
-                '9olli 3al awel métier',
-                'Kifeh bech nousel ?',
-                'A3tini suggestions okhra',
-                'Na3melha men jedid'
+                'Parle-moi du premier métier',
+                'Comment y arriver ?',
+                'Donne-moi d\'autres idées',
+                'Recommencer le test'
             ]
         })
     
