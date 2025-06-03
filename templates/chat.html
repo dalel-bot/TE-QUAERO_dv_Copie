@@ -64,6 +64,9 @@ function sendSuggestion(message) {
     sendMessage();
 }
 
+// Générer un ID de session unique
+const sessionId = 'session_' + Math.random().toString(36).substr(2, 9);
+
 function sendMessage() {
     const messageInput = document.getElementById('messageInput');
     const message = messageInput.value.trim();
@@ -81,13 +84,16 @@ function sendMessage() {
     // Masquer les réponses rapides
     hideQuickReplies();
     
-    // Envoyer au chatbot
+    // Envoyer au chatbot avec l'ID de session
     fetch('/api/chat', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ message: message })
+        body: JSON.stringify({ 
+            message: message,
+            session_id: sessionId 
+        })
     })
     .then(response => response.json())
     .then(data => {

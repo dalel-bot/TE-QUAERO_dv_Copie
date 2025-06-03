@@ -371,138 +371,341 @@ def generer_conseils_personnalises(profil_dominant, profil):
     
     return conseils.get(profil_dominant, ["Continuez à explorer vos intérêts pour affiner votre orientation"])
 
+# Session storage pour les conversations
+user_sessions = {}
+
 @app.route('/api/chat', methods=['POST'])
 def chat_bot():
     message = request.json.get('message', '').lower()
+    session_id = request.json.get('session_id', 'default')
     
-    # Réponses avec options interactives
-    if any(keyword in message for keyword in ['bonjour', 'salut', 'hello']):
+    # Initialiser la session si elle n'existe pas
+    if session_id not in user_sessions:
+        user_sessions[session_id] = {
+            'step': 0,
+            'answers': {},
+            'conversation_started': False
+        }
+    
+    session = user_sessions[session_id]
+    
+    # Démarrage de la conversation
+    if any(keyword in message for keyword in ['bonjour', 'salut', 'hello']) and not session['conversation_started']:
+        session['conversation_started'] = True
         return jsonify({
-            'response': 'Bonjour! 👋 Je suis votre assistant d\'orientation professionnelle. Comment puis-je vous aider aujourd\'hui?',
+            'response': 'Salut ! 😊 Je suis ton assistant d\'orientation. Je vais t\'aider à découvrir quel métier pourrait te plaire. On va discuter comme deux potes, ça te va ?',
             'quick_replies': [
-                'Découvrir mon métier idéal',
-                'Voir les formations',
-                'Chercher un emploi',
-                'Comment ça marche?'
+                'Oui, allons-y !',
+                'D\'accord, je suis prêt(e)',
+                'Parfait !',
+                'Commençons'
             ]
         })
     
-    elif any(keyword in message for keyword in ['métier', 'profession', 'carrière', 'travail']):
+    # Démarrer l'orientation interactive
+    elif any(keyword in message for keyword in ['oui', 'allons', 'accord', 'prêt', 'parfait', 'commençons', 'métier', 'orientation']) and session['step'] == 0:
+        session['step'] = 1
         return jsonify({
-            'response': 'Excellent choix! 🎯 Pour vous aider à trouver votre métier idéal, j\'ai plusieurs options:',
+            'response': 'Cool ! 🎉 Alors, d\'abord dis-moi, tu es un mec ou une fille ? Juste pour que je puisse mieux te parler !',
             'quick_replies': [
-                'Faire le test psychotechnique',
-                'Explorer par domaine',
-                'Voir des exemples de métiers',
-                'Retour au menu'
-            ],
-            'suggestions': [
-                {'text': 'Test psychotechnique', 'action': '/questionnaire'},
-                {'text': 'Domaines disponibles', 'data': list(metiers_database.keys())}
+                'Je suis un mec',
+                'Je suis une fille',
+                'Ça change quoi ?'
             ]
         })
     
-    elif any(keyword in message for keyword in ['formation', 'étude', 'université', 'école']):
+    # Question 1: Genre
+    elif session['step'] == 1:
+        if 'mec' in message or 'garçon' in message or 'homme' in message:
+            session['answers']['genre'] = 'homme'
+            pronoun = 'mec'
+        elif 'fille' in message or 'femme' in message:
+            session['answers']['genre'] = 'femme'
+            pronoun = 'ma belle'
+        else:
+            pronoun = 'mon pote'
+        
+        session['step'] = 2
         return jsonify({
-            'response': 'Parfait! 🎓 Voici les formations disponibles en Tunisie:',
+            'response': f'Parfait {pronoun} ! Maintenant, quel âge tu as ? Histoire de voir où tu en es dans ton parcours.',
             'quick_replies': [
-                'Formations en informatique',
-                'Formations sociales',
-                'Toutes les formations',
-                'Retour au menu'
-            ],
-            'suggestions': [
-                {'text': 'Voir toutes les formations', 'action': '/formations'}
+                '12-15 ans',
+                '16-19 ans',
+                '20-25 ans',
+                '26-35 ans'
             ]
         })
     
-    elif any(keyword in message for keyword in ['emploi', 'job', 'recrutement', 'offre']):
-        return jsonify({
-            'response': 'Super! 💼 Je peux vous aider à trouver des opportunités d\'emploi:',
-            'quick_replies': [
-                'Offres récentes',
-                'Par domaine',
-                'Par ville',
-                'Conseils CV'
-            ],
-            'suggestions': [
-                {'text': 'Voir toutes les offres', 'action': '/emplois'}
-            ]
-        })
-    
-    elif 'informatique' in message:
-        metiers = metiers_database.get('informatique', [])
-        formations = formations_database.get('informatique', [])
-        response = f"🖥️ **Domaine Informatique:**\n\n**Métiers populaires:**\n"
-        for metier in metiers[:3]:
-            response += f"• {metier['nom']}: {metier['description']}\n"
-        response += f"\n**Formations disponibles:**\n"
-        for formation in formations[:2]:
-            response += f"• {formation['nom']} ({formation['durée']})\n"
+    # Question 2: Âge
+    elif session['step'] == 2:
+        session['answers']['age'] = message
+        session['step'] = 3
+        
+        if '12-15' in message or '16-19' in message:
+            age_comment = "Ah cool, tu es encore au collège/lycée ! Parfait pour réfléchir à ton avenir."
+        elif '20-25' in message:
+            age_comment = "Super, tu es dans l'âge des études supérieures ou des premiers jobs !"
+        else:
+            age_comment = "Génial, tu as de l'expérience de vie, ça va nous aider !"
         
         return jsonify({
-            'response': response,
+            'response': f'{age_comment} Et niveau études, tu en es où actuellement ?',
             'quick_replies': [
-                'Plus de détails',
-                'Autres domaines',
-                'Faire le test',
-                'Retour au menu'
+                'Collège',
+                'Lycée',
+                'Université',
+                'Formation pro',
+                'Déjà diplômé(e)'
             ]
         })
     
-    elif any(keyword in message for keyword in ['âge', 'age', 'ans']):
+    # Question 3: Études
+    elif session['step'] == 3:
+        session['answers']['education'] = message
+        session['step'] = 4
         return jsonify({
-            'response': 'Notre portail s\'adresse aux jeunes Tunisiens de 12 à 35 ans. 👨‍🎓👩‍🎓 Quel est votre âge?',
+            'response': 'Cool ! Et tu habites dans quelle ville ? Ça m\'aidera à te proposer des trucs près de chez toi.',
             'quick_replies': [
-                '12-18 ans (Lycéen)',
-                '19-25 ans (Étudiant)',
-                '26-35 ans (Professionnel)',
-                'Préfère ne pas dire'
+                'Tunis',
+                'Sfax',
+                'Sousse',
+                'Monastir',
+                'Autre ville'
             ]
         })
     
-    elif any(keyword in message for keyword in ['comment', 'aide', 'help', 'marche']):
+    # Question 4: Ville
+    elif session['step'] == 4:
+        session['answers']['ville'] = message
+        session['step'] = 5
         return jsonify({
-            'response': '''🚀 **Comment utiliser notre portail:**
+            'response': 'Parfait ! Bon maintenant, dis-moi franchement : qu\'est-ce qui te fait vibrer dans la vie ? Qu\'est-ce qui te passionne vraiment ?',
+            'quick_replies': [
+                'Le sport et bouger',
+                'L\'art et la créativité',
+                'La techno et les sciences',
+                'Les animaux et la nature',
+                'Parler avec les gens',
+                'Le business'
+            ]
+        })
+    
+    # Question 5: Passions
+    elif session['step'] == 5:
+        session['answers']['passion'] = message
+        session['step'] = 6
+        
+        passion_response = ""
+        if 'sport' in message:
+            passion_response = "Ah un(e) sportif(ve) ! J'adore ça. "
+        elif 'art' in message or 'créativ' in message:
+            passion_response = "Une âme d'artiste ! Super. "
+        elif 'techno' in message or 'science' in message:
+            passion_response = "Un(e) passionné(e) de tech ! Excellent. "
+        elif 'animaux' in message or 'nature' in message:
+            passion_response = "Tu aimes la nature, c'est beau ! "
+        elif 'gens' in message or 'parler' in message:
+            passion_response = "Tu es sociable, c'est top ! "
+        elif 'business' in message:
+            passion_response = "L'esprit entrepreneur, j'aime ! "
+        
+        return jsonify({
+            'response': f'{passion_response}Et sinon, pendant ton temps libre, qu\'est-ce que tu aimes faire ? Tes hobbies, tes activités préférées ?',
+            'quick_replies': [
+                'Lire et écrire',
+                'Jeux vidéo et ordi',
+                'Bricoler avec mes mains',
+                'Musique et spectacles',
+                'Sport et compét',
+                'Voyager et découvrir'
+            ]
+        })
+    
+    # Question 6: Loisirs
+    elif session['step'] == 6:
+        session['answers']['loisirs'] = message
+        session['step'] = 7
+        return jsonify({
+            'response': 'Cool ! Une question importante : tu préfères bosser comment ? Seul(e) dans ton coin, ou plutôt avec d\'autres personnes ?',
+            'quick_replies': [
+                'Seul(e), tranquille',
+                'En petite équipe sympa',
+                'En grosse équipe',
+                'Ça dépend du projet'
+            ]
+        })
+    
+    # Question 7: Style de travail
+    elif session['step'] == 7:
+        session['answers']['style_travail'] = message
+        session['step'] = 8
+        return jsonify({
+            'response': 'OK ! Et si tu devais te décrire, tu dirais que tu es plutôt comment ?',
+            'quick_replies': [
+                'Créatif(ve) et imaginatif(ve)',
+                'Logique et qui analyse',
+                'Manuel(le) et pratique',
+                'Social(e) et qui communique',
+                'Organisé(e) et méthodique'
+            ]
+        })
+    
+    # Question 8: Personnalité
+    elif session['step'] == 8:
+        session['answers']['personnalite'] = message
+        session['step'] = 9
+        return jsonify({
+            'response': 'Super ! À l\'école, c\'est quoi tes matières préférées ? Celles où tu kiffes vraiment ?',
+            'quick_replies': [
+                'Maths et sciences',
+                'Langues et littérature',
+                'Arts et design',
+                'Sport et EPS',
+                'Histoire et géo',
+                'Info et techno'
+            ]
+        })
+    
+    # Question 9: Matières
+    elif session['step'] == 9:
+        session['answers']['matieres'] = message
+        session['step'] = 10
+        return jsonify({
+            'response': 'Nickel ! Dans 5-10 ans, tu te vois où ? Qu\'est-ce qui serait le top pour toi ?',
+            'quick_replies': [
+                'Job stable et sécurisé',
+                'Créer ma boîte',
+                'Métier créatif et libre',
+                'Aider les autres',
+                'Voyager pour le boulot',
+                'Diriger une équipe'
+            ]
+        })
+    
+    # Question 10: Aspirations
+    elif session['step'] == 10:
+        session['answers']['aspirations'] = message
+        session['step'] = 11
+        return jsonify({
+            'response': 'Cool ! Dernière question : pour toi, réussir sa vie, ça veut dire quoi concrètement ?',
+            'quick_replies': [
+                'Avoir un bon salaire',
+                'Être utile à la société',
+                'Avoir du temps libre',
+                'Être reconnu(e)',
+                'Équilibre vie pro/perso',
+                'Créer quelque chose'
+            ]
+        })
+    
+    # Analyse finale
+    elif session['step'] == 11:
+        session['answers']['valeurs'] = message
+        session['step'] = 12
+        
+        # Analyser le profil
+        analysis = analyze_conversation_profile(session['answers'])
+        
+        return jsonify({
+            'response': f'''Waouh, merci pour cette super discussion ! 🎯
 
-1. **Test Psychotechnique** - Découvrez vos aptitudes
-2. **Chatbot** - Posez vos questions (c'est moi!)
-3. **Formations** - Explorez les options d'études
-4. **Emplois** - Trouvez des opportunités
+D'après ce que tu m'as dit, je pense que tu pourrais vraiment kiffer ces métiers :
 
-Que voulez-vous faire en premier?''',
+🔥 **Mes recommendations pour toi :**
+{analysis['recommendations']}
+
+🎓 **Formations qui pourraient t'intéresser :**
+{analysis['formations']}
+
+💡 **Mon conseil perso :**
+{analysis['conseil']}
+
+Tu veux qu'on discute d'un métier en particulier ? Ou tu as des questions ?''',
             'quick_replies': [
-                'Commencer le test',
-                'Explorer les métiers',
-                'Voir les formations',
-                'Chercher un emploi'
+                'Parle-moi du premier métier',
+                'Comment faire pour y arriver ?',
+                'D\'autres suggestions ?',
+                'Recommencer la discussion'
             ]
         })
     
-    elif any(keyword in message for keyword in ['test', 'questionnaire', 'psychotechnique']):
-        return jsonify({
-            'response': 'Excellent! 📋 Le test psychotechnique vous aidera à identifier vos préférences et aptitudes professionnelles. Il ne prend que quelques minutes.',
-            'quick_replies': [
-                'Commencer maintenant',
-                'En savoir plus',
-                'Voir un exemple',
-                'Retour au menu'
-            ],
-            'suggestions': [
-                {'text': 'Commencer le test', 'action': '/questionnaire'}
-            ]
-        })
+    # Gestion post-analyse
+    elif session['step'] >= 12:
+        if 'premier métier' in message:
+            return jsonify({
+                'response': 'Je vais te détailler le premier métier que je t\'ai recommandé. C\'est parti !',
+                'quick_replies': ['Cool !', 'Dis-moi tout', 'J\'écoute']
+            })
+        elif 'recommencer' in message:
+            user_sessions[session_id] = {'step': 0, 'answers': {}, 'conversation_started': False}
+            return jsonify({
+                'response': 'Pas de souci ! On repart de zéro. Salut ! 😊',
+                'quick_replies': ['Salut !', 'Hello', 'Bonjour']
+            })
+        else:
+            return jsonify({
+                'response': 'Cool ! Qu\'est-ce que tu veux savoir d\'autre ? Je suis là pour t\'aider !',
+                'quick_replies': [
+                    'Voir d\'autres métiers',
+                    'Parler formations',
+                    'Conseils pour réussir',
+                    'Recommencer'
+                ]
+            })
     
+    # Cas par défaut
     else:
         return jsonify({
-            'response': 'Je ne suis pas sûr de comprendre. 🤔 Voici ce que je peux faire pour vous:',
+            'response': 'Salut ! 😊 Je suis ton pote pour l\'orientation. Tu veux qu\'on discute pour trouver ton métier idéal ?',
             'quick_replies': [
-                'Trouver mon métier',
-                'Voir les formations',
-                'Offres d\'emploi',
-                'Comment ça marche?'
+                'Oui, allons-y !',
+                'Ça m\'intéresse',
+                'Pourquoi pas !',
+                'Comment ça marche ?'
             ]
         })
+
+def analyze_conversation_profile(answers):
+    """Analyser le profil basé sur la conversation"""
+    recommendations = ""
+    formations = ""
+    conseil = ""
+    
+    # Analyser les passions et personnalité
+    passion = answers.get('passion', '').lower()
+    personnalite = answers.get('personnalite', '').lower()
+    matieres = answers.get('matieres', '').lower()
+    
+    if 'techno' in passion or 'science' in passion or 'info' in matieres:
+        recommendations = "• Développeur Web/Mobile\n• Analyste de données\n• Ingénieur informatique"
+        formations = "• BTS/DUT Informatique\n• École d'ingénieur\n• Formations courtes en coding"
+        conseil = "Avec ta passion pour la tech, fonce ! Le secteur recrute énormément."
+    
+    elif 'art' in passion or 'créativ' in personnalite or 'arts' in matieres:
+        recommendations = "• Designer graphique\n• Architecte\n• Chef de projet créatif"
+        formations = "• École de design\n• Architecture\n• Arts appliqués"
+        conseil = "Ta créativité est un super atout ! N'hésite pas à montrer tes créations."
+    
+    elif 'gens' in passion or 'social' in personnalite:
+        recommendations = "• Psychologue\n• Conseiller en orientation\n• Manager d'équipe"
+        formations = "• Licence en Psychologie\n• École de commerce\n• Formation RH"
+        conseil = "Ton côté social est précieux ! Les métiers du contact t'iront parfaitement."
+    
+    elif 'sport' in passion:
+        recommendations = "• Coach sportif\n• Kinésithérapeute\n• Journaliste sportif"
+        formations = "• STAPS\n• École de kiné\n• École de journalisme"
+        conseil = "Ta passion du sport peut devenir ton métier ! Il y a plein d'opportunités."
+    
+    else:
+        recommendations = "• Plusieurs métiers peuvent te correspondre\n• On peut affiner ensemble\n• Dis-moi ce qui t'attire le plus"
+        formations = "• Formations polyvalentes\n• On peut en reparler"
+        conseil = "Pas d'inquiétude, on va trouver ensemble ce qui te correspond !"
+    
+    return {
+        'recommendations': recommendations,
+        'formations': formations,
+        'conseil': conseil
+    }
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
