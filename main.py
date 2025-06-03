@@ -419,47 +419,47 @@ def chat_bot():
     session = user_sessions[session_id]
     
     # Démarrage de la conversation
-    if any(keyword in message for keyword in ['bonjour', 'salut', 'hello']) and not session['conversation_started']:
+    if any(keyword in message for keyword in ['bonjour', 'salut', 'hello', 'ahla', 'salem']) and not session['conversation_started']:
         session['conversation_started'] = True
         return jsonify({
-            'response': 'Salut ! 😊 Je suis ton assistant d\'orientation. Je vais t\'aider à découvrir quel métier pourrait te plaire. On va discuter comme deux potes, ça te va ?',
+            'response': 'Ahla w sahla ! 😊 Ana 9a3ed nhki m3ak bech nsa3dek tla9i métier illi ynasbek. Bech nhkiw ki zemal, w5ala9 ?',
             'quick_replies': [
-                'Oui, allons-y !',
-                'D\'accord, je suis prêt(e)',
-                'Parfait !',
+                'Yalla bina !',
+                'W5ala9, ena m3ak',
+                'Parfait sahbi !',
                 'Commençons'
             ]
         })
     
     # Démarrer l'orientation interactive
-    elif any(keyword in message for keyword in ['oui', 'allons', 'accord', 'prêt', 'parfait', 'commençons', 'métier', 'orientation']) and session['step'] == 0:
+    elif any(keyword in message for keyword in ['yalla', 'w5ala9', 'ena', 'parfait', 'commençons', 'métier', 'orientation']) and session['step'] == 0:
         session['step'] = 1
         return jsonify({
-            'response': 'Cool ! 🎉 Alors, d\'abord dis-moi, tu es un mec ou une fille ? Juste pour que je puisse mieux te parler !',
+            'response': 'Barsha 3yanek ! 🎉 Bon, awel 7aja, enti rajel walla mar2a ? Bech na3ref kifeh nhki m3ak !',
             'quick_replies': [
-                'Je suis un mec',
-                'Je suis une fille',
-                'Ça change quoi ?'
+                'Ana rajel',
+                'Ana bint',
+                'Chfama ?'
             ]
         })
     
     # Question 1: Genre
     elif session['step'] == 1:
-        if 'mec' in message or 'garçon' in message or 'homme' in message:
+        if 'rajel' in message or 'mec' in message or 'garçon' in message or 'homme' in message:
             session['answers']['genre'] = 'homme'
-            pronoun = 'mec'
-        elif 'fille' in message or 'femme' in message:
+            pronoun = 'sahbi'
+        elif 'bint' in message or 'fille' in message or 'femme' in message:
             session['answers']['genre'] = 'femme'
-            pronoun = 'ma belle'
+            pronoun = 'sahbti'
         else:
-            pronoun = 'mon pote'
+            pronoun = 'khouya'
         
         session['step'] = 2
         return jsonify({
-            'response': f'Parfait {pronoun} ! Maintenant, quel âge tu as ? Histoire de voir où tu en es dans ton parcours.',
+            'response': f'Barcha mezyen {pronoun} ! Tawa 9addeh 3omrek ? Bech na3ref win enti f parcours mte3ek.',
             'quick_replies': [
                 '12-15 ans',
-                '16-19 ans',
+                '16-19 ans', 
                 '20-25 ans',
                 '26-35 ans'
             ]
@@ -471,17 +471,17 @@ def chat_bot():
         session['step'] = 3
         
         if '12-15' in message or '16-19' in message:
-            age_comment = "Ah cool, tu es encore au collège/lycée ! Parfait pour réfléchir à ton avenir."
+            age_comment = "Ah behi, mazelet f collège/lycée ! Mezyen bech tfaker f isti9balek."
         elif '20-25' in message:
-            age_comment = "Super, tu es dans l'âge des études supérieures ou des premiers jobs !"
+            age_comment = "Super, enti f 3omr études walla awel 5edma !"
         else:
-            age_comment = "Génial, tu as de l'expérience de vie, ça va nous aider !"
+            age_comment = "Génial, 3andek expérience f 7ayetek, hetha bech ysa3edna !"
         
         return jsonify({
-            'response': f'{age_comment} Et niveau études, tu en es où actuellement ?',
+            'response': f'{age_comment} W niveau études, winek tawa ?',
             'quick_replies': [
                 'Collège',
-                'Lycée',
+                'Lycée', 
                 'Université',
                 'Formation pro',
                 'Déjà diplômé(e)'
@@ -493,13 +493,13 @@ def chat_bot():
         session['answers']['education'] = message
         session['step'] = 4
         return jsonify({
-            'response': 'Cool ! Et tu habites dans quelle ville ? Ça m\'aidera à te proposer des trucs près de chez toi.',
+            'response': 'Cool ! W enti ta3ich f anhi blasa ? Hetha bech ysa3edni na9treh 3lik 7ajet 9rib menek.',
             'quick_replies': [
                 'Tunis',
                 'Sfax',
-                'Sousse',
+                'Sousse', 
                 'Monastir',
-                'Autre ville'
+                'Blasa okhra'
             ]
         })
     
@@ -508,14 +508,14 @@ def chat_bot():
         session['answers']['ville'] = message
         session['step'] = 5
         return jsonify({
-            'response': 'Parfait ! Bon maintenant, dis-moi franchement : qu\'est-ce qui te fait vibrer dans la vie ? Qu\'est-ce qui te passionne vraiment ?',
+            'response': 'Parfait ! Bon tawa, 9olli b sara7a : chnowa illi ya3mel fiki/fik ta7es ? Chnowa illi t7eb vraiment ?',
             'quick_replies': [
-                'Le sport et bouger',
-                'L\'art et la créativité',
-                'La techno et les sciences',
-                'Les animaux et la nature',
-                'Parler avec les gens',
-                'Le business'
+                'Sport w 7araka',
+                'Art w créativité',
+                'Techno w sciences',
+                '7ayawanet w tabi3a',
+                'Nhki m3a nas',
+                'Business w tijara'
             ]
         })
     
@@ -539,14 +539,14 @@ def chat_bot():
             passion_response = "L'esprit entrepreneur, j'aime ! "
         
         return jsonify({
-            'response': f'{passion_response}Et sinon, pendant ton temps libre, qu\'est-ce que tu aimes faire ? Tes hobbies, tes activités préférées ?',
+            'response': f'{passion_response}W sinon, f wa9t faragh mte3ek, chnowa illi t7eb ta3mel ? Hobbies mte3ek, activités illi t7ebhom ?',
             'quick_replies': [
-                'Lire et écrire',
-                'Jeux vidéo et ordi',
-                'Bricoler avec mes mains',
-                'Musique et spectacles',
-                'Sport et compét',
-                'Voyager et découvrir'
+                '9raya w ketba',
+                'Jeux vidéo w PC',
+                'Na5dem b ydayya',
+                'Musique w spectacles',
+                'Sport w compétition',
+                'Voyage w découverte'
             ]
         })
     
@@ -555,12 +555,12 @@ def chat_bot():
         session['answers']['loisirs'] = message
         session['step'] = 7
         return jsonify({
-            'response': 'Cool ! Une question importante : tu préfères bosser comment ? Seul(e) dans ton coin, ou plutôt avec d\'autres personnes ?',
+            'response': 'Cool ! So2al mohim : t7eb te5dem kifeh ? Wa7dek tranquille, walla m3a nas okhra ?',
             'quick_replies': [
-                'Seul(e), tranquille',
-                'En petite équipe sympa',
-                'En grosse équipe',
-                'Ça dépend du projet'
+                'Wa7di, tranquille',
+                'M3a équipe sghira',
+                'M3a équipe kbira',
+                'Ya3temed 3al projet'
             ]
         })
     
@@ -600,14 +600,14 @@ def chat_bot():
         session['answers']['matieres'] = message
         session['step'] = 10
         return jsonify({
-            'response': 'Nickel ! Dans 5-10 ans, tu te vois où ? Qu\'est-ce qui serait le top pour toi ?',
+            'response': 'Nickel ! F 5-10 snin jeyyin, tchouf rou7ek win ? Chnowa illi ykoun top bnesbalek ?',
             'quick_replies': [
-                'Job stable et sécurisé',
-                'Créer ma boîte',
-                'Métier créatif et libre',
-                'Aider les autres',
-                'Voyager pour le boulot',
-                'Diriger une équipe'
+                'Khdma stable w sûre',
+                'Na3mel charika mte3i',
+                'Métier créatif w libre',
+                'Nsa3ed nas',
+                'Nsafer f khdma',
+                'Ndirigir équipe'
             ]
         })
     
@@ -616,14 +616,14 @@ def chat_bot():
         session['answers']['aspirations'] = message
         session['step'] = 11
         return jsonify({
-            'response': 'Cool ! Dernière question : pour toi, réussir sa vie, ça veut dire quoi concrètement ?',
+            'response': 'Cool ! So2al akhir : bnesbalek, naja7 f 7ayetek ya3ni chnowa concretement ?',
             'quick_replies': [
-                'Avoir un bon salaire',
-                'Être utile à la société',
-                'Avoir du temps libre',
-                'Être reconnu(e)',
+                'Salaire behi',
+                'Nkoun mufid lil mojtama3',
+                'Na3mel wa9t libre',
+                'Ykolliw 3layya',
                 'Équilibre vie pro/perso',
-                'Créer quelque chose'
+                'Na5le9 7aja jdida'
             ]
         })
     
@@ -636,61 +636,61 @@ def chat_bot():
         analysis = analyze_conversation_profile(session['answers'])
         
         return jsonify({
-            'response': f'''Waouh, merci pour cette super discussion ! 🎯
+            'response': f'''Waouh, merci 3al discussion hedhika ! 🎯
 
-D'après ce que tu m'as dit, je pense que tu pourrais vraiment kiffer ces métiers :
+Min illi 9otli, na7silek bech t7eb barcha hal métiers :
 
-🔥 **Mes recommendations pour toi :**
+🔥 **Recommendations mte3i lik :**
 {analysis['recommendations']}
 
-🎓 **Formations qui pourraient t'intéresser :**
+🎓 **Formations illi ye9edin ynasboulek :**
 {analysis['formations']}
 
-💡 **Mon conseil perso :**
+💡 **Nasiha mte3i lik :**
 {analysis['conseil']}
 
-Tu veux qu'on discute d'un métier en particulier ? Ou tu as des questions ?''',
+T7eb nhkiw 3an métier m3ayyen ? Walla 3andek as2ila okhra ?''',
             'quick_replies': [
-                'Parle-moi du premier métier',
-                'Comment faire pour y arriver ?',
-                'D\'autres suggestions ?',
-                'Recommencer la discussion'
+                '9olli 3al awel métier',
+                'Kifeh bech nousel ?',
+                'A3tini suggestions okhra',
+                'Na3melha men jedid'
             ]
         })
     
     # Gestion post-analyse
     elif session['step'] >= 12:
-        if 'premier métier' in message:
+        if 'awel métier' in message or 'premier métier' in message:
             return jsonify({
-                'response': 'Je vais te détailler le premier métier que je t\'ai recommandé. C\'est parti !',
-                'quick_replies': ['Cool !', 'Dis-moi tout', 'J\'écoute']
+                'response': 'Bech n9ollek detail 3al awel métier illi 9otlek 3lih. Yalla !',
+                'quick_replies': ['Cool !', '9olli kollech', 'Ena nesma3']
             })
-        elif 'recommencer' in message:
+        elif 'jedid' in message or 'recommencer' in message:
             user_sessions[session_id] = {'step': 0, 'answers': {}, 'conversation_started': False}
             return jsonify({
-                'response': 'Pas de souci ! On repart de zéro. Salut ! 😊',
-                'quick_replies': ['Salut !', 'Hello', 'Bonjour']
+                'response': 'Makech mochkla ! Yalla na3mloulha men jedid. Ahla ! 😊',
+                'quick_replies': ['Ahla !', 'Salem', 'Bonjour']
             })
         else:
             return jsonify({
-                'response': 'Cool ! Qu\'est-ce que tu veux savoir d\'autre ? Je suis là pour t\'aider !',
+                'response': 'Cool ! Chnowa okhor t7eb ta3ref ? Ana hna bech nsa3dek !',
                 'quick_replies': [
-                    'Voir d\'autres métiers',
-                    'Parler formations',
-                    'Conseils pour réussir',
-                    'Recommencer'
+                    'Nchouf métiers okhra',
+                    'Nhki 3al formations',
+                    'Nasayeh lil naja7',
+                    'Na3melha men jedid'
                 ]
             })
     
     # Cas par défaut
     else:
         return jsonify({
-            'response': 'Salut ! 😊 Je suis ton pote pour l\'orientation. Tu veux qu\'on discute pour trouver ton métier idéal ?',
+            'response': 'Ahla ! 😊 Ana sahbek fi orientation. T7eb nhkiw bech nla9iw métier mte3ek ideal ?',
             'quick_replies': [
-                'Oui, allons-y !',
-                'Ça m\'intéresse',
-                'Pourquoi pas !',
-                'Comment ça marche ?'
+                'Yalla bina !',
+                'Hetha illi yo3jebni',
+                'Aamla mech !',
+                'Kifeh ya3mel ?'
             ]
         })
 
@@ -708,32 +708,32 @@ def analyze_conversation_profile(answers):
     if 'techno' in passion or 'science' in passion or 'info' in matieres:
         recommendations = "• Technicien informatique\n• Développeur web junior\n• Assistant bureautique"
         formations = "• Centres ANETI - Formation informatique (3-6 mois)\n• Gomycode - Développement web (6 mois)\n• Formation bureautique (3 mois)"
-        conseil = "La tech recrute ! Les formations courtes te permettront de trouver du travail rapidement."
+        conseil = "Tech tal7a9 barcha ! Formations 9sira bech tla9i khdma b sur3a."
     
     elif 'art' in passion or 'créativ' in personnalite or 'arts' in matieres or 'manuel' in personnalite:
         recommendations = "• Couturier/Couturière\n• Coiffeur/Coiffeuse\n• Artisan créatif"
         formations = "• Formation Couture (1-2 ans)\n• CAP Coiffure (1-2 ans)\n• Centres artisanaux"
-        conseil = "Tes mains créatives sont un atout ! L'artisanat offre de belles opportunités en Tunisie."
+        conseil = "Ydayk créatives houma atout ! Artisanat fi Tounes fih foras behin."
     
-    elif 'gens' in passion or 'social' in personnalite:
+    elif 'gens' in passion or 'social' in personnalite or 'nas' in passion:
         recommendations = "• Vendeur/Vendeuse\n• Serveur/Serveuse\n• Agent d'accueil"
         formations = "• Formation Vente (3-6 mois)\n• Formation Service client\n• ANETI - Relations clientèle"
-        conseil = "Ton côté social est parfait pour les métiers de service ! C'est un secteur qui recrute."
+        conseil = "Na7iytek social parfait lil métiers service ! Secteur illi tal9a fih khdma."
     
-    elif 'sport' in passion:
+    elif 'sport' in passion or '7araka' in passion:
         recommendations = "• Coach sportif privé\n• Vendeur articles sport\n• Agent sécurité"
         formations = "• Formation coaching (6 mois)\n• Formation vente spécialisée\n• Formation agent sécurité (1-3 mois)"
-        conseil = "Ton énergie sportive peut t'ouvrir plusieurs portes ! Commence par une formation courte."
+        conseil = "Ta9tek sportive t9eder t7ellek bibben ! Ibda b formation 9sira."
     
-    elif 'techno' in passion or 'manuel' in personnalite:
+    elif 'techno' in passion or 'manuel' in personnalite or 'ydayya' in passion:
         recommendations = "• Électricien\n• Plombier\n• Mécanicien auto"
         formations = "• Formation Électricité (1-2 ans)\n• Formation Plomberie (6 mois-1 an)\n• CNFCPP - Mécanique (1-2 ans)"
-        conseil = "Les métiers techniques sont très demandés ! Tu auras du travail garanti après la formation."
+        conseil = "Métiers techniques matloubiin barcha ! Bech tkoun 3andek khdma garantie ba3ed formation."
     
     else:
         recommendations = "• Agent de sécurité\n• Vendeur\n• Chauffeur professionnel"
         formations = "• Formation sécurité (1-3 mois)\n• Formation vente (3-6 mois)\n• Permis transport (1 mois)"
-        conseil = "On va trouver ensemble ! Commence par une formation courte pour tester ce qui te plaît."
+        conseil = "Bech nla9iw m3a ba3edhna ! Ibda b formation 9sira bech tjarreb illi yo3jbek."
     
     return {
         'recommendations': recommendations,
