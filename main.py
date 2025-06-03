@@ -154,50 +154,79 @@ questions_psychotechniques = [
     }
 ]
 
-# Base de données des métiers
+# Base de données des métiers - Focus formations professionnelles
 metiers_database = {
     "informatique": [
-        {"nom": "Développeur Web", "description": "Création de sites et applications web", "niveau": "Bac+2/3"},
-        {"nom": "Analyste de données", "description": "Analyse et interprétation des données", "niveau": "Bac+3/5"},
-        {"nom": "Administrateur système", "description": "Gestion des systèmes informatiques", "niveau": "Bac+2/3"}
+        {"nom": "Technicien informatique", "description": "Réparation et maintenance d'ordinateurs", "niveau": "Formation courte (3-6 mois)"},
+        {"nom": "Développeur web junior", "description": "Création de sites web simples", "niveau": "Formation intensive (6-12 mois)"},
+        {"nom": "Assistant administratif bureautique", "description": "Gestion administrative avec outils informatiques", "niveau": "Formation courte (3 mois)"}
     ],
-    "social": [
-        {"nom": "Psychologue", "description": "Accompagnement psychologique", "niveau": "Bac+5"},
-        {"nom": "Travailleur social", "description": "Aide aux personnes en difficulté", "niveau": "Bac+3"},
-        {"nom": "Éducateur spécialisé", "description": "Accompagnement éducatif", "niveau": "Bac+3"}
+    "artisanat": [
+        {"nom": "Coiffeur/Coiffeuse", "description": "Coupe et coiffure", "niveau": "CAP/Formation pro (1-2 ans)"},
+        {"nom": "Mécanicien auto", "description": "Réparation de véhicules", "niveau": "Formation professionnelle (1-2 ans)"},
+        {"nom": "Plombier", "description": "Installation et réparation de plomberie", "niveau": "Apprentissage (1-2 ans)"},
+        {"nom": "Pâtissier", "description": "Préparation de pâtisseries", "niveau": "Formation pro (1-2 ans)"}
     ],
-    "créatif": [
-        {"nom": "Designer graphique", "description": "Création visuelle et graphique", "niveau": "Bac+2/3"},
-        {"nom": "Architecte", "description": "Conception de bâtiments", "niveau": "Bac+5"},
-        {"nom": "Photographe", "description": "Prise de photos professionnelles", "niveau": "Formation courte"}
+    "service": [
+        {"nom": "Agent de sécurité", "description": "Surveillance et protection", "niveau": "Formation courte (1-3 mois)"},
+        {"nom": "Vendeur/Vendeuse", "description": "Vente en magasin", "niveau": "Formation courte"},
+        {"nom": "Serveur/Serveuse", "description": "Service en restauration", "niveau": "Formation courte"},
+        {"nom": "Chauffeur professionnel", "description": "Transport de personnes ou marchandises", "niveau": "Permis + formation courte"}
     ],
     "technique": [
-        {"nom": "Ingénieur mécanique", "description": "Conception de machines", "niveau": "Bac+5"},
-        {"nom": "Technicien maintenance", "description": "Réparation d'équipements", "niveau": "Bac+2"},
-        {"nom": "Électricien", "description": "Installation électrique", "niveau": "CAP/BEP"}
+        {"nom": "Électricien", "description": "Installation électrique", "niveau": "Formation pro (1-2 ans)"},
+        {"nom": "Soudeur", "description": "Assemblage de métaux", "niveau": "Formation pro (6 mois-1 an)"},
+        {"nom": "Maçon", "description": "Construction en bâtiment", "niveau": "Apprentissage"},
+        {"nom": "Jardinier paysagiste", "description": "Entretien espaces verts", "niveau": "Formation courte"}
+    ],
+    "textile": [
+        {"nom": "Couturier/Couturière", "description": "Confection de vêtements", "niveau": "Formation pro (6 mois-2 ans)"},
+        {"nom": "Brodeur/Brodeuse", "description": "Décoration textile traditionnelle", "niveau": "Formation artisanale"},
+        {"nom": "Tailleur", "description": "Confection sur mesure", "niveau": "Apprentissage artisanal"}
     ]
 }
 
-# Base de données des formations
+# Base de données des formations professionnelles en Tunisie
 formations_database = {
     "informatique": [
-        {"nom": "BTS Informatique", "durée": "2 ans", "lieu": "Tunis, Sfax"},
-        {"nom": "Licence en Informatique", "durée": "3 ans", "lieu": "Universités publiques"},
-        {"nom": "Formation Développement Web", "durée": "6 mois", "lieu": "Centres privés"}
+        {"nom": "Centres ANETI - Informatique de base", "durée": "3-6 mois", "lieu": "Tunis, Sfax, Sousse"},
+        {"nom": "Gomycode - Développement Web", "durée": "6 mois", "lieu": "Tunis, Sfax"},
+        {"nom": "Re:Coded - Programmation", "durée": "8 mois", "lieu": "Tunis"}
     ],
-    "social": [
-        {"nom": "Licence en Psychologie", "durée": "3 ans", "lieu": "Universités publiques"},
-        {"nom": "DUT Carrières Sociales", "durée": "2 ans", "lieu": "IUT Tunisie"},
-        {"nom": "Formation Travail Social", "durée": "1 an", "lieu": "Instituts spécialisés"}
+    "artisanat": [
+        {"nom": "Centres de Formation Professionnelle - Coiffure", "durée": "1-2 ans", "lieu": "Toutes les régions"},
+        {"nom": "CNFCPP - Mécanique Auto", "durée": "1-2 ans", "lieu": "Tunis, Sfax, Gabès"},
+        {"nom": "Centres sectoriels - Pâtisserie", "durée": "1 an", "lieu": "Principales villes"},
+        {"nom": "Formation Plomberie", "durée": "6 mois-1 an", "lieu": "Centres régionaux"}
+    ],
+    "service": [
+        {"nom": "Formation Agent Sécurité", "durée": "1-3 mois", "lieu": "Centres agréés"},
+        {"nom": "Formation Vente et Commerce", "durée": "3-6 mois", "lieu": "ANETI, centres privés"},
+        {"nom": "Permis Transport Public", "durée": "1 mois", "lieu": "Auto-écoles agréées"}
+    ],
+    "technique": [
+        {"nom": "CNFCPP - Électricité Bâtiment", "durée": "1-2 ans", "lieu": "Centres régionaux"},
+        {"nom": "Formation Soudure", "durée": "6 mois-1 an", "lieu": "Centres techniques"},
+        {"nom": "Formation BTP", "durée": "6 mois-2 ans", "lieu": "Centres sectoriels"},
+        {"nom": "Jardinage et Paysagisme", "durée": "3-6 mois", "lieu": "Centres agricoles"}
+    ],
+    "textile": [
+        {"nom": "OTD - Confection", "durée": "6 mois-2 ans", "lieu": "Monastir, Sfax, Tunis"},
+        {"nom": "Centres artisanaux - Couture", "durée": "1-2 ans", "lieu": "Toutes régions"},
+        {"nom": "Formation Broderie traditionnelle", "durée": "6 mois-1 an", "lieu": "Centres patrimoine"}
     ]
 }
 
-# Base de données des offres d'emploi
+# Base de données des offres d'emploi - Métiers accessibles sans diplôme universitaire
 offres_emploi = [
-    {"titre": "Développeur Junior", "entreprise": "TechTunisia", "lieu": "Tunis", "type": "CDI"},
-    {"titre": "Assistant Social", "entreprise": "ONG Espoir", "lieu": "Sfax", "type": "CDD"},
-    {"titre": "Designer UI/UX", "entreprise": "Creative Agency", "lieu": "Sousse", "type": "Freelance"},
-    {"titre": "Technicien IT", "entreprise": "InfoServices", "lieu": "Monastir", "type": "CDI"}
+    {"titre": "Mécanicien auto", "entreprise": "Garage Central", "lieu": "Tunis", "type": "CDI"},
+    {"titre": "Coiffeur/Coiffeuse", "entreprise": "Salon Beauté", "lieu": "Sfax", "type": "CDI"},
+    {"titre": "Agent de sécurité", "entreprise": "SecuriGuard", "lieu": "Sousse", "type": "CDD"},
+    {"titre": "Vendeur magasin", "entreprise": "Magasin Général", "lieu": "Monastir", "type": "CDI"},
+    {"titre": "Plombier", "entreprise": "Bâti Services", "lieu": "Nabeul", "type": "Freelance"},
+    {"titre": "Couturière", "entreprise": "Atelier Mode", "lieu": "Mahdia", "type": "CDI"},
+    {"titre": "Électricien", "entreprise": "ElectroTech", "lieu": "Gabès", "type": "CDI"},
+    {"titre": "Serveur", "entreprise": "Restaurant Délice", "lieu": "Bizerte", "type": "CDD"}
 ]
 
 @app.route('/')
@@ -666,7 +695,7 @@ Tu veux qu'on discute d'un métier en particulier ? Ou tu as des questions ?''',
         })
 
 def analyze_conversation_profile(answers):
-    """Analyser le profil basé sur la conversation"""
+    """Analyser le profil basé sur la conversation - Focus formations professionnelles"""
     recommendations = ""
     formations = ""
     conseil = ""
@@ -677,29 +706,34 @@ def analyze_conversation_profile(answers):
     matieres = answers.get('matieres', '').lower()
     
     if 'techno' in passion or 'science' in passion or 'info' in matieres:
-        recommendations = "• Développeur Web/Mobile\n• Analyste de données\n• Ingénieur informatique"
-        formations = "• BTS/DUT Informatique\n• École d'ingénieur\n• Formations courtes en coding"
-        conseil = "Avec ta passion pour la tech, fonce ! Le secteur recrute énormément."
+        recommendations = "• Technicien informatique\n• Développeur web junior\n• Assistant bureautique"
+        formations = "• Centres ANETI - Formation informatique (3-6 mois)\n• Gomycode - Développement web (6 mois)\n• Formation bureautique (3 mois)"
+        conseil = "La tech recrute ! Les formations courtes te permettront de trouver du travail rapidement."
     
-    elif 'art' in passion or 'créativ' in personnalite or 'arts' in matieres:
-        recommendations = "• Designer graphique\n• Architecte\n• Chef de projet créatif"
-        formations = "• École de design\n• Architecture\n• Arts appliqués"
-        conseil = "Ta créativité est un super atout ! N'hésite pas à montrer tes créations."
+    elif 'art' in passion or 'créativ' in personnalite or 'arts' in matieres or 'manuel' in personnalite:
+        recommendations = "• Couturier/Couturière\n• Coiffeur/Coiffeuse\n• Artisan créatif"
+        formations = "• Formation Couture (1-2 ans)\n• CAP Coiffure (1-2 ans)\n• Centres artisanaux"
+        conseil = "Tes mains créatives sont un atout ! L'artisanat offre de belles opportunités en Tunisie."
     
     elif 'gens' in passion or 'social' in personnalite:
-        recommendations = "• Psychologue\n• Conseiller en orientation\n• Manager d'équipe"
-        formations = "• Licence en Psychologie\n• École de commerce\n• Formation RH"
-        conseil = "Ton côté social est précieux ! Les métiers du contact t'iront parfaitement."
+        recommendations = "• Vendeur/Vendeuse\n• Serveur/Serveuse\n• Agent d'accueil"
+        formations = "• Formation Vente (3-6 mois)\n• Formation Service client\n• ANETI - Relations clientèle"
+        conseil = "Ton côté social est parfait pour les métiers de service ! C'est un secteur qui recrute."
     
     elif 'sport' in passion:
-        recommendations = "• Coach sportif\n• Kinésithérapeute\n• Journaliste sportif"
-        formations = "• STAPS\n• École de kiné\n• École de journalisme"
-        conseil = "Ta passion du sport peut devenir ton métier ! Il y a plein d'opportunités."
+        recommendations = "• Coach sportif privé\n• Vendeur articles sport\n• Agent sécurité"
+        formations = "• Formation coaching (6 mois)\n• Formation vente spécialisée\n• Formation agent sécurité (1-3 mois)"
+        conseil = "Ton énergie sportive peut t'ouvrir plusieurs portes ! Commence par une formation courte."
+    
+    elif 'techno' in passion or 'manuel' in personnalite:
+        recommendations = "• Électricien\n• Plombier\n• Mécanicien auto"
+        formations = "• Formation Électricité (1-2 ans)\n• Formation Plomberie (6 mois-1 an)\n• CNFCPP - Mécanique (1-2 ans)"
+        conseil = "Les métiers techniques sont très demandés ! Tu auras du travail garanti après la formation."
     
     else:
-        recommendations = "• Plusieurs métiers peuvent te correspondre\n• On peut affiner ensemble\n• Dis-moi ce qui t'attire le plus"
-        formations = "• Formations polyvalentes\n• On peut en reparler"
-        conseil = "Pas d'inquiétude, on va trouver ensemble ce qui te correspond !"
+        recommendations = "• Agent de sécurité\n• Vendeur\n• Chauffeur professionnel"
+        formations = "• Formation sécurité (1-3 mois)\n• Formation vente (3-6 mois)\n• Permis transport (1 mois)"
+        conseil = "On va trouver ensemble ! Commence par une formation courte pour tester ce qui te plaît."
     
     return {
         'recommendations': recommendations,
