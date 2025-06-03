@@ -9,33 +9,39 @@ app = Flask(__name__)
 questions_psychotechniques = [
     {
         "id": 1,
-        "question": "Préférez-vous travailler avec des données et des chiffres ou avec des personnes?",
-        "options": ["Données et chiffres", "Personnes", "Les deux", "Ni l'un ni l'autre"],
-        "domaines": ["informatique", "finance", "social", "créatif"]
+        "question": "Tu es:",
+        "options": ["Un homme", "Une femme"],
+        "type": "demographic"
     },
     {
         "id": 2,
-        "question": "Dans quel environnement préférez-vous travailler?",
-        "options": ["Bureau", "Extérieur", "Laboratoire", "Atelier"],
-        "domaines": ["administratif", "agriculture", "scientifique", "technique"]
+        "question": "Quelle est ta tranche d'âge?",
+        "options": ["16–19", "20–25", "25+"],
+        "type": "demographic"
     },
     {
         "id": 3,
-        "question": "Quel type d'activité vous motive le plus?",
-        "options": ["Résoudre des problèmes", "Créer quelque chose", "Aider les autres", "Analyser des informations"],
-        "domaines": ["technique", "créatif", "social", "analytique"]
+        "question": "Quel est ton niveau d'études?",
+        "options": ["Primaire", "Collège", "Lycée", "Université", "Formation professionnelle"],
+        "type": "education"
     },
     {
         "id": 4,
-        "question": "Comment préférez-vous apprendre?",
-        "options": ["En pratiquant", "En lisant", "En écoutant", "En observant"],
-        "domaines": ["manuel", "théorique", "auditif", "visuel"]
+        "question": "As-tu déjà travaillé?",
+        "options": ["Oui, dans un domaine spécifique", "Oui, sans qualification", "Non"],
+        "type": "experience"
     },
     {
         "id": 5,
-        "question": "Quel est votre niveau de tolérance au stress?",
-        "options": ["Très élevé", "Élevé", "Modéré", "Faible"],
-        "domaines": ["urgence", "commercial", "routine", "créatif"]
+        "question": "Quelle est ta zone géographique (ville)?",
+        "options": [
+            "Ariana", "Gafsa", "Béja", "Le Kef", "Bizerte", "Gabès", 
+            "Jendouba", "Kasserine", "Médenine", "Kébili", "La Manouba", 
+            "Mahdia", "Sidi Bouzid", "Monastir", "Ben Arous", "Nabeul", 
+            "Tataouine", "Siliana", "Sousse", "Kairouan", "Tozeur", 
+            "Tunis", "Sfax", "Zaghouan"
+        ],
+        "type": "geographic"
     }
 ]
 
@@ -109,32 +115,53 @@ def emplois():
 def analyze_responses():
     responses = request.json.get('responses', [])
     
-    # Analyse simple basée sur les réponses
-    domaines_score = {}
+    # Analyser le profil utilisateur
+    profil = {
+        'genre': None,
+        'age': None,
+        'education': None,
+        'experience': None,
+        'ville': None
+    }
     
-    for i, response in enumerate(responses):
-        if i < len(questions_psychotechniques):
-            question = questions_psychotechniques[i]
-            option_index = response
-            if 0 <= option_index < len(question['domaines']):
-                domaine = question['domaines'][option_index]
-                domaines_score[domaine] = domaines_score.get(domaine, 0) + 1
+    if len(responses) >= 5:
+        profil['genre'] = questions_psychotechniques[0]['options'][responses[0]] if responses[0] < len(questions_psychotechniques[0]['options']) else None
+        profil['age'] = questions_psychotechniques[1]['options'][responses[1]] if responses[1] < len(questions_psychotechniques[1]['options']) else None
+        profil['education'] = questions_psychotechniques[2]['options'][responses[2]] if responses[2] < len(questions_psychotechniques[2]['options']) else None
+        profil['experience'] = questions_psychotechniques[3]['options'][responses[3]] if responses[3] < len(questions_psychotechniques[3]['options']) else None
+        profil['ville'] = questions_psychotechniques[4]['options'][responses[4]] if responses[4] < len(questions_psychotechniques[4]['options']) else None
     
-    # Trouver le domaine avec le plus haut score
-    if domaines_score:
-        domaine_recommande = max(domaines_score, key=domaines_score.get)
-        metiers_recommandes = metiers_database.get(domaine_recommande, [])
-        formations_recommandees = formations_database.get(domaine_recommande, [])
+    # Recommandations basées sur le profil
+    domaine_recommande = "général"
+    metiers_recommandes = []
+    formations_recommandees = []
+    
+    # Logique de recommandation basée sur l'éducation et l'expérience
+    if profil['education'] in ['Université', 'Formation professionnelle']:
+        if profil['experience'] == 'Oui, dans un domaine spécifique':
+            domaine_recommande = "informatique"
+            metiers_recommandes = metiers_database.get('informatique', [])
+            formations_recommandees = formations_database.get('informatique', [])
+        else:
+            domaine_recommande = "social"
+            metiers_recommandes = metiers_database.get('social', [])
+            formations_recommandees = formations_database.get('social', [])
+    elif profil['education'] in ['Lycée', 'Collège']:
+        domaine_recommande = "technique"
+        metiers_recommandes = metiers_database.get('technique', [])
+        formations_recommandees = formations_database.get('informatique', [])
     else:
-        domaine_recommande = "général"
-        metiers_recommandes = []
-        formations_recommandees = []
+        # Recommandations générales pour les niveaux plus bas
+        domaine_recommande = "créatif"
+        metiers_recommandes = metiers_database.get('créatif', [])
+        formations_recommandees = formations_database.get('informatique', [])
     
     return jsonify({
+        'profil': profil,
         'domaine': domaine_recommande,
         'metiers': metiers_recommandes,
         'formations': formations_recommandees,
-        'score': domaines_score
+        'message': f"Profil analysé pour {profil['genre']} de {profil['age']} ans, niveau {profil['education']}, basé(e) à {profil['ville']}"
     })
 
 @app.route('/api/chat', methods=['POST'])

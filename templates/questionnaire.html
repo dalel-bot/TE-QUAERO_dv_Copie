@@ -98,12 +98,32 @@ function displayResults(data) {
     const contentDiv = document.getElementById('resultsContent');
     
     let html = `
+        <div class="alert alert-success">
+            <h6><i class="fas fa-user"></i> Votre Profil:</h6>
+            <p class="mb-0">${data.message}</p>
+        </div>
         <h6><i class="fas fa-bullseye"></i> Domaine Recommandé: <span class="badge bg-primary">${data.domaine}</span></h6>
         <hr>
     `;
     
+    if (data.profil) {
+        html += '<h6><i class="fas fa-id-card"></i> Résumé de votre profil:</h6>';
+        html += '<div class="row mb-3">';
+        html += `
+            <div class="col-md-6">
+                <small><strong>Âge:</strong> ${data.profil.age || 'Non spécifié'}</small><br>
+                <small><strong>Éducation:</strong> ${data.profil.education || 'Non spécifié'}</small><br>
+                <small><strong>Ville:</strong> ${data.profil.ville || 'Non spécifié'}</small>
+            </div>
+            <div class="col-md-6">
+                <small><strong>Expérience:</strong> ${data.profil.experience || 'Non spécifié'}</small>
+            </div>
+        `;
+        html += '</div><hr>';
+    }
+    
     if (data.metiers && data.metiers.length > 0) {
-        html += '<h6><i class="fas fa-briefcase"></i> Métiers Suggérés:</h6>';
+        html += '<h6><i class="fas fa-briefcase"></i> Métiers Suggérés pour votre profil:</h6>';
         html += '<div class="row">';
         data.metiers.forEach(metier => {
             html += `
@@ -138,6 +158,7 @@ function displayResults(data) {
         <div class="text-center">
             <a href="/formations" class="btn btn-success me-2">Voir Plus de Formations</a>
             <a href="/emplois" class="btn btn-warning">Chercher des Emplois</a>
+            <a href="/chat" class="btn btn-info">Discuter avec le Chatbot</a>
         </div>
     `;
     
