@@ -20,6 +20,12 @@
                         </div>
                     </div>
                     
+                    <!-- Zone pour les réponses rapides -->
+                    <div id="quickRepliesContainer" class="mt-2" style="display: none;">
+                        <small class="text-muted d-block mb-1">Réponses rapides:</small>
+                        <div id="quickRepliesButtons"></div>
+                    </div>
+                    
                     <div class="input-group mt-3">
                         <input type="text" class="form-control" id="messageInput" 
                                placeholder="Tapez votre message..." onkeypress="handleKeyPress(event)">
@@ -31,9 +37,11 @@
                     <div class="mt-3">
                         <small class="text-muted">
                             <strong>Suggestions:</strong> 
-                            <span class="badge bg-light text-dark me-1" onclick="sendSuggestion('Quel métier me convient?')">Quel métier me convient?</span>
-                            <span class="badge bg-light text-dark me-1" onclick="sendSuggestion('Formations disponibles')">Formations disponibles</span>
-                            <span class="badge bg-light text-dark" onclick="sendSuggestion('Offres d\'emploi')">Offres d'emploi</span>
+                            <span class="badge bg-light text-dark me-1" onclick="sendSuggestion('Bonjour')">👋 Commencer</span>
+                            <span class="badge bg-light text-dark me-1" onclick="sendSuggestion('Quel métier me convient?')">🎯 Mon métier</span>
+                            <span class="badge bg-light text-dark me-1" onclick="sendSuggestion('Formations disponibles')">🎓 Formations</span>
+                            <span class="badge bg-light text-dark me-1" onclick="sendSuggestion('Offres d\'emploi')">💼 Emplois</span>
+                            <span class="badge bg-light text-dark" onclick="sendSuggestion('Comment ça marche?')">❓ Aide</span>
                         </small>
                     </div>
                 </div>
@@ -70,6 +78,9 @@ function sendMessage() {
     // Vider l'input
     messageInput.value = '';
     
+    // Masquer les réponses rapides
+    hideQuickReplies();
+    
     // Envoyer au chatbot
     fetch('/api/chat', {
         method: 'POST',
@@ -81,6 +92,16 @@ function sendMessage() {
     .then(response => response.json())
     .then(data => {
         addMessage(chatContainer, data.response, 'bot');
+        
+        // Afficher les réponses rapides si disponibles
+        if (data.quick_replies) {
+            showQuickReplies(data.quick_replies);
+        }
+        
+        // Afficher les suggestions si disponibles
+        if (data.suggestions) {
+            showSuggestions(data.suggestions);
+        }
     })
     .catch(error => {
         console.error('Erreur:', error);
@@ -95,14 +116,60 @@ function addMessage(container, message, sender) {
     const badge = sender === 'user' ? 'bg-primary' : 'bg-secondary';
     const icon = sender === 'user' ? 'fas fa-user' : 'fas fa-robot';
     
+    // Convertir les sauts de ligne en <br> pour l'affichage
+    const formattedMessage = message.replace(/\n/g, '<br>');
+    
     messageDiv.innerHTML = `
-        <span class="badge ${badge} p-2">
-            <i class="${icon}"></i> ${message}
+        <span class="badge ${badge} p-2" style="max-width: 80%; white-space: pre-wrap;">
+            <i class="${icon}"></i> ${formattedMessage}
         </span>
     `;
     
     container.appendChild(messageDiv);
     container.scrollTop = container.scrollHeight;
+}
+
+function showQuickReplies(replies) {
+    const container = document.getElementById('quickRepliesContainer');
+    const buttonsContainer = document.getElementById('quickRepliesButtons');
+    
+    buttonsContainer.innerHTML = '';
+    
+    replies.forEach(reply => {
+        const button = document.createElement('button');
+        button.className = 'btn btn-outline-info btn-sm me-1 mb-1';
+        button.textContent = reply;
+        button.onclick = () => {
+            document.getElementById('messageInput').value = reply;
+            sendMessage();
+        };
+        buttonsContainer.appendChild(button);
+    });
+    
+    container.style.display = 'block';
+}
+
+function hideQuickReplies() {
+    document.getElementById('quickRepliesContainer').style.display = 'none';
+}
+
+function showSuggestions(suggestions) {
+    const chatContainer = document.getElementById('chatContainer');
+    
+    suggestions.forEach(suggestion => {
+        if (suggestion.action) {
+            const suggestionDiv = document.createElement('div');
+            suggestionDiv.className = 'mb-2';
+            suggestionDiv.innerHTML = `
+                <a href="${suggestion.action}" class="btn btn-success btn-sm">
+                    <i class="fas fa-external-link-alt"></i> ${suggestion.text}
+                </a>
+            `;
+            chatContainer.appendChild(suggestionDiv);
+        }
+    });
+    
+    chatContainer.scrollTop = chatContainer.scrollHeight;
 }
 </script>
 {% endblock %}
