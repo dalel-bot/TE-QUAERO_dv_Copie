@@ -1,302 +1,80 @@
 
 {% extends "base.html" %}
 
-{% block title %}Yalla Career - Trouve ton métier idéal !{% endblock %}
-
 {% block content %}
-<!-- Hero Section -->
-<section class="hero-section">
+<div class="hero-section text-center">
     <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6">
-                <h1 class="hero-title">Trouve Ton Métier de Rêve ! 🚀</h1>
-                <p class="hero-subtitle">Découvre le job qui te correspond vraiment avec notre IA d'orientation nouvelle génération</p>
-                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
-                    <a href="/questionnaire" class="btn btn-primary btn-lg">
-                        <i class="fas fa-play-circle"></i> Commencer le Test
-                    </a>
-                    <a href="/chat" class="btn btn-outline-light btn-lg">
-                        <i class="fas fa-comments"></i> Chat Direct
-                    </a>
-                </div>
-                <div class="mt-4">
-                    <small class="text-light">
-                        <i class="fas fa-users"></i> <strong>+1000</strong> jeunes orientés cette année
-                    </small>
+        <h1 class="display-4 mb-4">Trouve Ton Métier Idéal</h1>
+        <p class="lead mb-4">Portail d'orientation professionnelle pour les jeunes Tunisiens de 12 à 35 ans</p>
+        <a href="/questionnaire" class="btn btn-light btn-lg me-3">
+            <i class="fas fa-clipboard-list"></i> Commencer le Test
+        </a>
+        <a href="/chat" class="btn btn-outline-light btn-lg">
+            <i class="fas fa-comments"></i> Parler au Chatbot
+        </a>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Test Psychotechnique</h5>
+                    <p class="card-text">Découvrez vos aptitudes et préférences professionnelles grâce à notre questionnaire scientifique.</p>
+                    <a href="/questionnaire" class="btn btn-primary">Commencer</a>
                 </div>
             </div>
-            <div class="col-lg-6 text-center">
-                <div class="position-relative">
-                    <div style="font-size: 15rem; opacity: 0.7;">🎯</div>
-                    <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
-                        <div class="bg-white rounded-circle p-4 shadow" style="width: 120px; height: 120px;">
-                            <i class="fas fa-rocket text-primary" style="font-size: 4rem;"></i>
-                        </div>
-                    </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-graduation-cap fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Formations</h5>
+                    <p class="card-text">Explorez les formations disponibles en Tunisie adaptées à votre profil et vos objectifs.</p>
+                    <a href="/formations" class="btn btn-success">Explorer</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-briefcase fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Offres d'Emploi</h5>
+                    <p class="card-text">Trouvez des opportunités de travail qui correspondent à votre profil et vos compétences.</p>
+                    <a href="/emplois" class="btn btn-warning">Voir les offres</a>
                 </div>
             </div>
         </div>
     </div>
-</section>
+</div>
 
-<!-- Stats Section -->
-<section class="py-5" style="background: rgba(255,255,255,0.1);">
-    <div class="container">
-        <div class="row text-center text-white">
+<div class="bg-light py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Pourquoi Choisir Notre Portail?</h2>
+        <div class="row">
             <div class="col-md-3 mb-3">
-                <h2 class="fw-bold">95%</h2>
-                <small>Taux de satisfaction</small>
+                <i class="fas fa-chart-line fa-2x text-info mb-2"></i>
+                <h6>Analyse Scientifique</h6>
+                <p class="small">Tests basés sur des méthodes psychotechniques éprouvées</p>
             </div>
             <div class="col-md-3 mb-3">
-                <h2 class="fw-bold">24h</h2>
-                <small>Résultats en temps réel</small>
+                <i class="fas fa-map-marked-alt fa-2x text-danger mb-2"></i>
+                <h6>Spécialisé Tunisie</h6>
+                <p class="small">Adapté au marché du travail et formations tunisiennes</p>
             </div>
             <div class="col-md-3 mb-3">
-                <h2 class="fw-bold">+500</h2>
-                <small>Métiers dans la base</small>
+                <i class="fas fa-users fa-2x text-success mb-2"></i>
+                <h6>Pour les Jeunes</h6>
+                <p class="small">Conçu spécialement pour les 12-35 ans</p>
             </div>
             <div class="col-md-3 mb-3">
-                <h2 class="fw-bold">100%</h2>
-                <small>Gratuit et accessible</small>
+                <i class="fas fa-robot fa-2x text-purple mb-2"></i>
+                <h6>IA Conversationnelle</h6>
+                <p class="small">Chatbot intelligent pour vous guider</p>
             </div>
         </div>
     </div>
-</section>
-
-<!-- Features Section -->
-<section class="py-5">
-    <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold mb-3" style="color: white;">Comment ça marche ? 🤔</h2>
-            <p class="text-light opacity-75">Un processus simple en 3 étapes pour découvrir ton avenir professionnel</p>
-        </div>
-        
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card h-100 text-center border-0">
-                    <div class="card-body">
-                        <div class="feature-icon">
-                            <i class="fas fa-clipboard-question"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">1. Réponds au Quiz</h5>
-                        <p class="card-text">32 questions intelligentes sur ta personnalité, tes goûts et tes aspirations</p>
-                        <div class="d-flex justify-content-center gap-1 mb-3">
-                            <span class="badge bg-primary">RIASEC</span>
-                            <span class="badge bg-success">Psychotechnique</span>
-                            <span class="badge bg-info">IA</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card h-100 text-center border-0">
-                    <div class="card-body">
-                        <div class="feature-icon">
-                            <i class="fas fa-brain"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">2. Analyse IA</h5>
-                        <p class="card-text">Notre intelligence artificielle analyse ton profil et trouve tes métiers idéaux</p>
-                        <div class="progress mb-3">
-                            <div class="progress-bar" style="width: 85%"></div>
-                        </div>
-                        <small class="text-muted">Précision: 85%</small>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card h-100 text-center border-0">
-                    <div class="card-body">
-                        <div class="feature-icon">
-                            <i class="fas fa-road"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">3. Ton Plan d'Action</h5>
-                        <p class="card-text">Reçois ton roadmap personnalisé: métiers, formations et premiers pas</p>
-                        <div class="d-flex justify-content-center gap-1 mb-3">
-                            <span class="badge bg-warning">Métiers</span>
-                            <span class="badge bg-success">Formations</span>
-                            <span class="badge bg-info">Jobs</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Tools Section -->
-<section class="py-5" style="background: rgba(255,255,255,0.05);">
-    <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold mb-3" style="color: white;">Tes Outils d'Orientation 🛠️</h2>
-            <p class="text-light opacity-75">Tout ce dont tu as besoin pour réussir ton orientation</p>
-        </div>
-        
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100 text-center">
-                    <div class="card-body">
-                        <i class="fas fa-clipboard-list fa-3x text-primary mb-3"></i>
-                        <h5 class="card-title">Test Psycho</h5>
-                        <p class="card-text">Test de personnalité scientifique pour découvrir tes talents cachés</p>
-                        <a href="/questionnaire" class="btn btn-primary">Commencer</a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100 text-center">
-                    <div class="card-body">
-                        <i class="fas fa-robot fa-3x text-success mb-3"></i>
-                        <h5 class="card-title">ChatBot IA</h5>
-                        <p class="card-text">Discute avec notre IA pour explorer tes options de carrière</p>
-                        <a href="/chat" class="btn btn-success">Chatter</a>
-                        <div class="mt-2">
-                            <span class="badge bg-success">🔥 Populaire</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100 text-center">
-                    <div class="card-body">
-                        <i class="fas fa-graduation-cap fa-3x text-warning mb-3"></i>
-                        <h5 class="card-title">Formations</h5>
-                        <p class="card-text">Base de données complète des formations pro en Tunisie</p>
-                        <a href="/formations" class="btn btn-warning">Explorer</a>
-                        <div class="mt-2">
-                            <small class="text-muted">+200 formations</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6 col-lg-3">
-                <div class="card h-100 text-center">
-                    <div class="card-body">
-                        <i class="fas fa-briefcase fa-3x text-info mb-3"></i>
-                        <h5 class="card-title">Offres Jobs</h5>
-                        <p class="card-text">Trouve des offres d'emploi qui matchent avec ton profil</p>
-                        <a href="/emplois" class="btn btn-info">Voir Jobs</a>
-                        <div class="mt-2">
-                            <span class="badge bg-info">Mis à jour</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="py-5">
-    <div class="container">
-        <div class="card border-0" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-            <div class="card-body text-center py-5">
-                <h2 class="fw-bold text-white mb-3">Prêt(e) à Découvrir Ton Avenir ? ✨</h2>
-                <p class="text-light mb-4">Rejoins les milliers de jeunes qui ont trouvé leur voie avec Yalla Career</p>
-                <div class="d-flex flex-wrap gap-3 justify-content-center">
-                    <a href="/questionnaire" class="btn btn-primary btn-lg">
-                        <i class="fas fa-rocket"></i> Je commence maintenant !
-                    </a>
-                    <a href="/chat" class="btn btn-outline-light btn-lg">
-                        <i class="fas fa-question-circle"></i> J'ai des questions
-                    </a>
-                </div>
-                <div class="mt-4">
-                    <small class="text-light opacity-75">
-                        <i class="fas fa-shield-alt"></i> 100% gratuit • 
-                        <i class="fas fa-user-secret"></i> Données sécurisées • 
-                        <i class="fas fa-clock"></i> Résultats instantanés
-                    </small>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Testimonials -->
-<section class="py-5" style="background: rgba(255,255,255,0.05);">
-    <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold text-white mb-3">Ils ont trouvé leur voie ! 💭</h2>
-        </div>
-        
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
-                                <i class="fas fa-user text-white"></i>
-                            </div>
-                            <div>
-                                <h6 class="mb-0">Ahmed, 19 ans</h6>
-                                <small class="text-muted">Tunis</small>
-                            </div>
-                        </div>
-                        <p class="card-text">"Grâce au test, j'ai découvert que j'étais fait pour l'informatique. Maintenant je suis en formation développeur !"</p>
-                        <div class="text-warning">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="bg-success rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
-                                <i class="fas fa-user text-white"></i>
-                            </div>
-                            <div>
-                                <h6 class="mb-0">Fatma, 22 ans</h6>
-                                <small class="text-muted">Sfax</small>
-                            </div>
-                        </div>
-                        <p class="card-text">"Le chatbot m'a aidée à comprendre mes points forts. Aujourd'hui je travaille dans la vente et j'adore ça !"</p>
-                        <div class="text-warning">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card border-0 h-100">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="bg-warning rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
-                                <i class="fas fa-user text-white"></i>
-                            </div>
-                            <div>
-                                <h6 class="mb-0">Youssef, 20 ans</h6>
-                                <small class="text-muted">Sousse</small>
-                            </div>
-                        </div>
-                        <p class="card-text">"J'étais perdu après le bac. Le site m'a orienté vers la mécanique auto, maintenant j'ai mon propre garage !"</p>
-                        <div class="text-warning">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+</div>
 {% endblock %}

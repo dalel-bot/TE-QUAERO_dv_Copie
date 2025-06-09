@@ -2,10 +2,8 @@
 from flask import Flask, render_template, request, jsonify
 import json
 import random
-from database import DatabaseManager
 
 app = Flask(__name__)
-db = DatabaseManager()
 
 # Base de données des questions psychotechniques basées sur le modèle RIASEC enrichi
 questions_psychotechniques = [
@@ -282,81 +280,23 @@ questions_psychotechniques = [
         "section": "2B. Environnement de travail"
     },
     
-    # NOUVELLES QUESTIONS IMPORTANTES
-    {
-        "id": 22,
-        "question": "Quel est ton niveau de confiance en toi pour parler en public?",
-        "options": ["Très à l'aise", "Plutôt à l'aise", "Un peu stressé(e)", "Très stressé(e)"],
-        "type": "public_speaking",
-        "section": "2C. Compétences personnelles"
-    },
-    {
-        "id": 23,
-        "question": "Dans une équipe, tu es naturellement:",
-        "options": ["Le/la leader qui prend les décisions", "Celui/celle qui propose des idées", "Celui/celle qui fait le lien entre tous", "Celui/celle qui exécute bien les tâches"],
-        "type": "team_role",
-        "section": "2C. Compétences personnelles"
-    },
-    {
-        "id": 24,
-        "question": "Face à un problème compliqué, ta première réaction est:",
-        "options": ["Je cherche des infos sur internet", "Je demande conseil autour de moi", "J'essaie plusieurs solutions", "Je prends le temps de réfléchir seul(e)"],
-        "type": "problem_solving",
-        "section": "2C. Compétences personnelles"
-    },
-    {
-        "id": 25,
-        "question": "Quelle est ta relation avec la technologie?",
-        "options": ["J'adore et je comprends vite", "J'utilise mais sans plus", "Je me débrouille quand il faut", "J'ai du mal, je préfère éviter"],
-        "type": "tech_comfort",
-        "section": "2C. Compétences personnelles"
-    },
-    {
-        "id": 26,
-        "question": "Qu'est-ce qui te stresse le plus dans l'idée de travailler?",
-        "options": ["Ne pas être à la hauteur", "Avoir trop de responsabilités", "Les relations avec les collègues", "La routine et l'ennui", "L'instabilité financière"],
-        "type": "work_stress",
-        "section": "2C. Préoccupations"
-    },
-    {
-        "id": 27,
-        "question": "Dans 5 ans, tu te vois plutôt:",
-        "options": ["Expert(e) dans un domaine précis", "Manager d'une équipe", "Entrepreneur(se) indépendant(e)", "En formation continue", "Équilibrant vie pro/perso"],
-        "type": "future_vision",
-        "section": "2C. Vision d'avenir"
-    },
-    {
-        "id": 28,
-        "question": "Ton rapport à l'argent dans le travail:",
-        "options": ["C'est la priorité absolue", "Important mais pas tout", "J'ai besoin du minimum vital", "Ce qui compte c'est l'épanouissement"],
-        "type": "money_motivation",
-        "section": "2C. Valeurs"
-    },
-    {
-        "id": 29,
-        "question": "Si tu pouvais apprendre quelque chose de nouveau rapidement:",
-        "options": ["Une langue étrangère", "Une compétence technique", "Une compétence artistique", "Une compétence de management", "Une compétence manuelle"],
-        "type": "learning_preference",
-        "section": "2C. Apprentissage"
-    },
-    
     # SECTION 3: Formation
     {
-        "id": 30,
+        "id": 22,
         "question": "Quelle durée de formation préfères-tu?",
         "options": ["Moins de 6 mois", "6 à 12 mois", "Plus d'un an"],
         "type": "training_duration",
         "section": "3A. Type de formation recherchée"
     },
     {
-        "id": 31,
+        "id": 23,
         "question": "Préférence de format:",
         "options": ["Présentiel", "À distance", "Hybride"],
         "type": "training_format",
         "section": "3A. Type de formation recherchée"
     },
     {
-        "id": 32,
+        "id": 24,
         "question": "Tes compétences actuelles à valoriser (choix multiples):",
         "options": [
             "Informatique", 
@@ -471,7 +411,6 @@ def emplois():
 @app.route('/api/analyze', methods=['POST'])
 def analyze_responses():
     responses = request.json.get('responses', [])
-    session_id = request.json.get('session_id', f'session_{random.randint(1000, 9999)}')
     
     # Analyser le profil utilisateur de base
     profil = {
@@ -484,34 +423,15 @@ def analyze_responses():
         'personnalite': None,
         'aspirations': None,
         'valeurs': None,
-        'mobilite': None,
-        'confiance_public': None,
-        'role_equipe': None,
-        'resolution_probleme': None,
-        'tech_comfort': None,
-        'stress_travail': None,
-        'vision_future': None,
-        'rapport_argent': None,
-        'apprentissage_pref': None
+        'mobilite': None
     }
     
     # Extraire les réponses de base
-    if len(responses) >= 5:
+    if len(responses) >= 4:
         profil['genre'] = questions_psychotechniques[0]['options'][responses[0]] if responses[0] < len(questions_psychotechniques[0]['options']) else None
         profil['age'] = questions_psychotechniques[1]['options'][responses[1]] if responses[1] < len(questions_psychotechniques[1]['options']) else None
         profil['education'] = questions_psychotechniques[2]['options'][responses[2]] if responses[2] < len(questions_psychotechniques[2]['options']) else None
-        profil['ville'] = questions_psychotechniques[4]['options'][responses[4]] if responses[4] < len(questions_psychotechniques[4]['options']) else None
-    
-    # Extraire les nouvelles réponses importantes
-    if len(responses) >= 29:
-        profil['confiance_public'] = questions_psychotechniques[21]['options'][responses[21]] if responses[21] < len(questions_psychotechniques[21]['options']) else None
-        profil['role_equipe'] = questions_psychotechniques[22]['options'][responses[22]] if responses[22] < len(questions_psychotechniques[22]['options']) else None
-        profil['resolution_probleme'] = questions_psychotechniques[23]['options'][responses[23]] if responses[23] < len(questions_psychotechniques[23]['options']) else None
-        profil['tech_comfort'] = questions_psychotechniques[24]['options'][responses[24]] if responses[24] < len(questions_psychotechniques[24]['options']) else None
-        profil['stress_travail'] = questions_psychotechniques[25]['options'][responses[25]] if responses[25] < len(questions_psychotechniques[25]['options']) else None
-        profil['vision_future'] = questions_psychotechniques[26]['options'][responses[26]] if responses[26] < len(questions_psychotechniques[26]['options']) else None
-        profil['rapport_argent'] = questions_psychotechniques[27]['options'][responses[27]] if responses[27] < len(questions_psychotechniques[27]['options']) else None
-        profil['apprentissage_pref'] = questions_psychotechniques[28]['options'][responses[28]] if responses[28] < len(questions_psychotechniques[28]['options']) else None
+        profil['ville'] = questions_psychotechniques[3]['options'][responses[3]] if responses[3] < len(questions_psychotechniques[3]['options']) else None
     
     # Extraire les réponses sur la personnalité et les préférences
     if len(responses) >= 21:
@@ -525,41 +445,41 @@ def analyze_responses():
     # Analyse RIASEC enrichie et style de décision
     scores_riasec = analyser_riasec_enrichi(responses)
     style_decision = analyser_profil_decision(responses)
-    competences_analyse = analyser_competences_avancees(profil)
-    recommandations_personnalisees = generer_recommandations_avancees(profil, scores_riasec)
     
     # Déterminer le profil RIASEC dominant
     profil_dominant = max(scores_riasec.items(), key=lambda x: x[1])[0]
     
-    # Mapper les profils RIASEC vers les domaines avec analyse avancée
-    domaine_recommande = determiner_domaine_intelligent(profil_dominant, profil, competences_analyse)
-    metiers_recommandes = get_metiers_personnalises(domaine_recommande, profil, competences_analyse)
-    formations_recommandees = get_formations_personnalisees(domaine_recommande, profil)
+    # Mapper les profils RIASEC vers les domaines
+    riasec_to_domain = {
+        'realistic': 'technique',
+        'investigative': 'informatique',
+        'artistic': 'créatif',
+        'social': 'social',
+        'enterprising': 'informatique',  # Peut inclure entrepreneuriat
+        'conventional': 'technique'
+    }
     
-    # Résultat d'analyse complet
-    analysis_result = {
+    domaine_recommande = riasec_to_domain.get(profil_dominant, 'général')
+    metiers_recommandes = metiers_database.get(domaine_recommande, [])
+    formations_recommandees = formations_database.get(domaine_recommande, formations_database.get('informatique', []))
+    
+    # Message personnalisé basé sur l'analyse
+    message = f"Profil analysé: {profil['genre']} de {profil['age']}, niveau {profil['education']}, basé(e) à {profil['ville']}. "
+    message += f"Profil RIASEC dominant: {profil_dominant.title()}. "
+    if profil['passion']:
+        message += f"Passionné(e) par: {profil['passion']}."
+    
+    return jsonify({
         'profil': profil,
         'riasec_scores': scores_riasec,
         'profil_dominant': profil_dominant,
         'style_decision': style_decision,
-        'competences_analyse': competences_analyse,
         'domaine': domaine_recommande,
         'metiers': metiers_recommandes,
         'formations': formations_recommandees,
-        'recommandations_personnalisees': recommandations_personnalisees,
-        'message': generer_message_personnalise(profil, profil_dominant),
-        'conseils': generer_conseils_avances(profil_dominant, profil, style_decision, competences_analyse)
-    }
-    
-    # Sauvegarder en base de données
-    try:
-        db.save_user_responses(session_id, responses, analysis_result)
-        age_group = extraire_groupe_age(profil.get('age'))
-        db.save_user_stats(session_id, profil_dominant, domaine_recommande, age_group, profil.get('ville'))
-    except Exception as e:
-        print(f"Erreur sauvegarde: {e}")
-    
-    return jsonify(analysis_result)
+        'message': message,
+        'conseils': generer_conseils_personnalises(profil_dominant, profil, style_decision)
+    })
 
 def analyser_profil_decision(responses):
     """Analyser le style de décision basé sur les questions 16, 17, 18"""
@@ -647,238 +567,6 @@ def analyser_riasec_enrichi(responses):
     
     # Question 19 (domaines préférés)
     if len(responses) > 18:
-
-
-def analyser_competences_avancees(profil):
-    """Analyser les compétences et traits avancés"""
-    competences = {
-        'leadership': 0,
-        'communication': 0,
-        'technique': 0,
-        'creativite': 0,
-        'analytique': 0,
-        'adaptabilite': 0,
-        'autonomie': 0
-    }
-    
-    # Analyse du rôle en équipe
-    role_equipe = profil.get('role_equipe', '').lower()
-    if 'leader' in role_equipe:
-        competences['leadership'] += 3
-        competences['communication'] += 2
-    elif 'idées' in role_equipe:
-        competences['creativite'] += 3
-        competences['analytique'] += 2
-    elif 'lien' in role_equipe:
-        competences['communication'] += 3
-        competences['adaptabilite'] += 2
-    
-    # Analyse confiance en public
-    confiance = profil.get('confiance_public', '').lower()
-    if 'très à l\'aise' in confiance:
-        competences['communication'] += 3
-        competences['leadership'] += 2
-    elif 'plutôt à l\'aise' in confiance:
-        competences['communication'] += 2
-    
-    # Analyse résolution de problèmes
-    resolution = profil.get('resolution_probleme', '').lower()
-    if 'internet' in resolution:
-        competences['technique'] += 2
-        competences['autonomie'] += 2
-    elif 'conseil' in resolution:
-        competences['communication'] += 2
-        competences['adaptabilite'] += 1
-    elif 'solutions' in resolution:
-        competences['analytique'] += 3
-        competences['adaptabilite'] += 2
-    
-    # Analyse rapport technologie
-    tech = profil.get('tech_comfort', '').lower()
-    if 'adore' in tech:
-        competences['technique'] += 3
-        competences['analytique'] += 2
-    elif 'utilise' in tech:
-        competences['technique'] += 1
-    
-    return competences
-
-def determiner_domaine_intelligent(profil_dominant, profil, competences):
-    """Déterminer le domaine avec intelligence artificielle"""
-    
-    # Base RIASEC
-    base_domains = {
-        'realistic': 'technique',
-        'investigative': 'informatique',
-        'artistic': 'artisanat',
-        'social': 'service',
-        'enterprising': 'service',
-        'conventional': 'technique'
-    }
-    
-    base_domain = base_domains.get(profil_dominant, 'service')
-    
-    # Ajustements basés sur les compétences
-    if competences['technique'] >= 5:
-        if competences['analytique'] >= 4:
-            return 'informatique'
-        else:
-            return 'technique'
-    
-    if competences['communication'] >= 5:
-        if competences['leadership'] >= 4:
-            return 'service'  # Management/commerce
-        else:
-            return 'service'  # Relation client
-    
-    if competences['creativite'] >= 5:
-        return 'artisanat'
-    
-    # Ajustements basés sur le profil personnel
-    rapport_argent = profil.get('rapport_argent', '').lower()
-    if 'priorité' in rapport_argent and base_domain != 'informatique':
-        return 'service'  # Commerce/vente
-    
-    vision_future = profil.get('vision_future', '').lower()
-    if 'entrepreneur' in vision_future:
-        return 'service'
-    elif 'expert' in vision_future:
-        return base_domain
-    
-    return base_domain
-
-def get_metiers_personnalises(domaine, profil, competences):
-    """Obtenir des métiers personnalisés selon le profil"""
-    base_metiers = metiers_database.get(domaine, [])
-    
-    # Ajouter des métiers spécialisés selon les compétences
-    metiers_supplementaires = []
-    
-    if competences['leadership'] >= 4:
-        metiers_supplementaires.extend([
-            {"nom": "Chef d'équipe", "description": "Supervision et coordination d'équipe", "niveau": "Expérience + formation courte"},
-            {"nom": "Responsable de magasin", "description": "Gestion commerciale", "niveau": "Formation commerce (6-12 mois)"}
-        ])
-    
-    if competences['communication'] >= 4:
-        metiers_supplementaires.extend([
-            {"nom": "Conseiller clientèle", "description": "Relation et conseil client", "niveau": "Formation courte (3-6 mois)"},
-            {"nom": "Animateur commercial", "description": "Animation points de vente", "niveau": "Formation marketing (6 mois)"}
-        ])
-    
-    if competences['technique'] >= 4 and domaine != 'informatique':
-        metiers_supplementaires.append(
-            {"nom": "Technicien polyvalent", "description": "Maintenance multi-technique", "niveau": "Formation technique (1-2 ans)"}
-        )
-    
-    # Fusionner et limiter
-    tous_metiers = base_metiers + metiers_supplementaires
-    return tous_metiers[:6]  # Limiter à 6 métiers
-
-def get_formations_personnalisees(domaine, profil):
-    """Obtenir formations personnalisées"""
-    base_formations = formations_database.get(domaine, [])
-    
-    # Ajustement selon la durée préférée
-    duree_pref = profil.get('training_duration', '')
-    if 'moins' in duree_pref.lower():
-        # Prioriser formations courtes
-        formations_courtes = [f for f in base_formations if 'mois' in f.get('durée', '') and not 'ans' in f.get('durée', '')]
-        return formations_courtes + base_formations[:3]
-    
-    return base_formations
-
-def generer_message_personnalise(profil, profil_dominant):
-    """Générer un message personnalisé"""
-    genre = profil.get('genre', 'Utilisateur')
-    age = profil.get('age', '')
-    ville = profil.get('ville', '')
-    
-    message = f"Profil analysé: {genre}"
-    if age:
-        message += f" de {age}"
-    if ville:
-        message += f", basé(e) à {ville}"
-    
-    message += f". Votre profil RIASEC dominant est '{profil_dominant.title()}'. "
-    
-    # Ajouter insight personnel
-    stress = profil.get('stress_travail', '')
-    if stress:
-        if 'hauteur' in stress:
-            message += "Vous êtes perfectionniste, c'est un atout ! "
-        elif 'routine' in stress:
-            message += "Vous aimez la variété, parfait pour certains métiers ! "
-    
-    return message
-
-def generer_recommandations_avancees(profil, scores_riasec):
-    """Générer des recommandations avancées"""
-    recommandations = []
-    
-    # Top 2 profils RIASEC
-    top_profiles = sorted(scores_riasec.items(), key=lambda x: x[1], reverse=True)[:2]
-    
-    for profile, score in top_profiles:
-        if score >= 3:
-            if profile == 'realistic':
-                recommandations.append("Vous excellez dans le concret et le technique")
-            elif profile == 'investigative':
-                recommandations.append("Votre esprit analytique est votre force")
-            elif profile == 'artistic':
-                recommandations.append("Votre créativité vous distingue")
-            elif profile == 'social':
-                recommandations.append("Vous avez un don pour les relations humaines")
-            elif profile == 'enterprising':
-                recommandations.append("Vous avez l'âme d'un entrepreneur")
-            elif profile == 'conventional':
-                recommandations.append("Votre organisation est remarquable")
-    
-    # Recommandations basées sur les stress
-    stress = profil.get('stress_travail', '').lower()
-    if 'routine' in stress:
-        recommandations.append("Cherchez des métiers avec de la variété")
-    elif 'relations' in stress:
-        recommandations.append("Privilégiez le travail autonome")
-    
-    return recommandations
-
-def generer_conseils_avances(profil_dominant, profil, style_decision, competences):
-    """Générer des conseils avancés"""
-    conseils = generer_conseils_personnalises(profil_dominant, profil, style_decision)
-    
-    # Conseils basés sur les compétences dominantes
-    comp_dominante = max(competences.items(), key=lambda x: x[1])
-    
-    if comp_dominante[0] == 'leadership' and comp_dominante[1] >= 4:
-        conseils.append("Votre leadership naturel est un atout majeur - visez des postes à responsabilités")
-    elif comp_dominante[0] == 'technique' and comp_dominante[1] >= 4:
-        conseils.append("Vos compétences techniques sont excellentes - spécialisez-vous davantage")
-    elif comp_dominante[0] == 'communication' and comp_dominante[1] >= 4:
-        conseils.append("Votre aisance relationnelle ouvre beaucoup de portes")
-    
-    # Conseil sur la formation
-    duree_pref = profil.get('training_duration', '')
-    if 'moins' in duree_pref.lower():
-        conseils.append("Les formations courtes et intensives vous conviennent parfaitement")
-    
-    return conseils
-
-def extraire_groupe_age(age_str):
-    """Extraire le groupe d'âge pour les stats"""
-    if not age_str:
-        return 'non_specifie'
-    
-    age_str = age_str.lower()
-    if '16-19' in age_str:
-        return '16-19'
-    elif '20-25' in age_str:
-        return '20-25'
-    elif '25+' in age_str:
-        return '25+'
-    
-    return 'non_specifie'
-
         domain_mapping = {
             0: 'realistic',      # agriculture
             1: 'realistic',      # BTP
@@ -956,14 +644,6 @@ user_sessions = {}
 def chat_bot():
     message = request.json.get('message', '').lower()
     session_id = request.json.get('session_id', 'default')
-    
-    # Charger l'historique existant
-    user_data = db.get_user_data(session_id)
-    if user_data and user_data['chat_history']:
-        # Restaurer la session si elle existe
-        stored_session = user_data['chat_history']
-        if session_id not in user_sessions:
-            user_sessions[session_id] = stored_session
     
     # Initialiser la session si elle n'existe pas
     if session_id not in user_sessions:
@@ -1241,7 +921,7 @@ Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions
     
     # Cas par défaut
     else:
-        response_data = {
+        return jsonify({
             'response': 'Ahla ! 😊 Ana sahbek fi orientation. T7eb nhkiw bech nla9iw métier mte3ek ideal ?',
             'quick_replies': [
                 'Yalla bina !',
@@ -1249,15 +929,7 @@ Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions
                 'Aamla mech !',
                 'Kifeh ya3mel ?'
             ]
-        }
-    
-    # Sauvegarder l'historique après chaque interaction
-    try:
-        db.save_chat_history(session_id, user_sessions.get(session_id, {}))
-    except Exception as e:
-        print(f"Erreur sauvegarde chat: {e}")
-    
-    return jsonify(response_data)
+        })
 
 def analyze_conversation_profile(answers):
     """Analyser le profil basé sur la conversation - Focus formations professionnelles"""
