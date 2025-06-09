@@ -16,7 +16,7 @@
                 <div class="card-body">
                     <div class="chat-container" id="chatContainer">
                         <div class="alert alert-info">
-                            <i class="fas fa-robot"></i> Bonjour! Je suis votre assistant d'orientation. Posez-moi vos questions sur les métiers, formations ou emplois.
+                            <i class="fas fa-robot"></i> Salut ! Je suis votre assistant d'orientation. Posez-moi vos questions sur les métiers, formations ou emplois en Tunisie ! 🇹🇳
                         </div>
                     </div>
                     
@@ -35,14 +35,19 @@
                     </div>
                     
                     <div class="mt-3">
-                        <small class="text-muted">
-                            <strong>Suggestions:</strong> 
-                            <span class="badge bg-light text-dark me-1" onclick="sendSuggestion('Bonjour')">👋 Commencer</span>
-                            <span class="badge bg-light text-dark me-1" onclick="sendSuggestion('Quel métier me convient?')">🎯 Mon métier</span>
-                            <span class="badge bg-light text-dark me-1" onclick="sendSuggestion('Formations disponibles')">🎓 Formations</span>
-                            <span class="badge bg-light text-dark me-1" onclick="sendSuggestion('Offres d\'emploi')">💼 Emplois</span>
-                            <span class="badge bg-light text-dark" onclick="sendSuggestion('Comment ça marche?')">❓ Aide</span>
-                        </small>
+                        <small class="text-muted">Suggestions:</small><br>
+                        <button class="btn btn-outline-secondary btn-sm me-1 mb-1" onclick="sendSuggestion('Bonjour')">
+                            Commencer
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm me-1 mb-1" onclick="sendSuggestion('Quels métiers pour moi ?')">
+                            Métiers pour moi
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm me-1 mb-1" onclick="sendSuggestion('Formations disponibles')">
+                            Formations
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm me-1 mb-1" onclick="sendSuggestion('Aide orientation')">
+                            Aide
+                        </button>
                     </div>
                 </div>
             </div>
@@ -53,6 +58,9 @@
 
 {% block scripts %}
 <script>
+// Générer un ID de session unique
+const sessionId = 'session_' + Math.random().toString(36).substr(2, 9);
+
 function handleKeyPress(event) {
     if (event.key === 'Enter') {
         sendMessage();
@@ -63,9 +71,6 @@ function sendSuggestion(message) {
     document.getElementById('messageInput').value = message;
     sendMessage();
 }
-
-// Générer un ID de session unique
-const sessionId = 'session_' + Math.random().toString(36).substr(2, 9);
 
 function sendMessage() {
     const messageInput = document.getElementById('messageInput');
@@ -103,11 +108,6 @@ function sendMessage() {
         if (data.quick_replies) {
             showQuickReplies(data.quick_replies);
         }
-        
-        // Afficher les suggestions si disponibles
-        if (data.suggestions) {
-            showSuggestions(data.suggestions);
-        }
     })
     .catch(error => {
         console.error('Erreur:', error);
@@ -122,13 +122,13 @@ function addMessage(container, message, sender) {
     const badge = sender === 'user' ? 'bg-primary' : 'bg-secondary';
     const icon = sender === 'user' ? 'fas fa-user' : 'fas fa-robot';
     
-    // Convertir les sauts de ligne en <br> pour l'affichage
+    // Convertir les sauts de ligne en <br>
     const formattedMessage = message.replace(/\n/g, '<br>');
     
     messageDiv.innerHTML = `
-        <span class="badge ${badge} p-2" style="max-width: 80%; white-space: pre-wrap;">
+        <div class="badge ${badge} p-2 text-start" style="max-width: 80%; white-space: pre-wrap;">
             <i class="${icon}"></i> ${formattedMessage}
-        </span>
+        </div>
     `;
     
     container.appendChild(messageDiv);
@@ -145,37 +145,20 @@ function showQuickReplies(replies) {
         const button = document.createElement('button');
         button.className = 'btn btn-outline-info btn-sm me-1 mb-1';
         button.textContent = reply;
-        button.onclick = () => {
-            document.getElementById('messageInput').value = reply;
-            sendMessage();
-        };
+        button.onclick = () => sendQuickReply(reply);
         buttonsContainer.appendChild(button);
     });
     
     container.style.display = 'block';
 }
 
-function hideQuickReplies() {
-    document.getElementById('quickRepliesContainer').style.display = 'none';
+function sendQuickReply(reply) {
+    document.getElementById('messageInput').value = reply;
+    sendMessage();
 }
 
-function showSuggestions(suggestions) {
-    const chatContainer = document.getElementById('chatContainer');
-    
-    suggestions.forEach(suggestion => {
-        if (suggestion.action) {
-            const suggestionDiv = document.createElement('div');
-            suggestionDiv.className = 'mb-2';
-            suggestionDiv.innerHTML = `
-                <a href="${suggestion.action}" class="btn btn-success btn-sm">
-                    <i class="fas fa-external-link-alt"></i> ${suggestion.text}
-                </a>
-            `;
-            chatContainer.appendChild(suggestionDiv);
-        }
-    });
-    
-    chatContainer.scrollTop = chatContainer.scrollHeight;
+function hideQuickReplies() {
+    document.getElementById('quickRepliesContainer').style.display = 'none';
 }
 </script>
 {% endblock %}

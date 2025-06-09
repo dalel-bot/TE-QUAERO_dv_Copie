@@ -59,18 +59,29 @@
 document.getElementById('questionnaireForm').addEventListener('submit', function(e) {
     e.preventDefault();
     
-    const formData = new FormData(this);
     const responses = [];
+    const totalQuestions = {{ questions|length }};
     
-    // Collecter les réponses
-    for (let i = 1; i <= {{ questions|length }}; i++) {
-        const answer = formData.get(`question_${i}`);
-        if (answer !== null) {
-            responses.push(parseInt(answer));
+    // Collecter les réponses pour chaque question
+    for (let i = 1; i <= totalQuestions; i++) {
+        const selectedInput = document.querySelector(`input[name="question_${i}"]:checked`);
+        if (selectedInput) {
+            responses.push(parseInt(selectedInput.value));
+        } else {
+            // Si une question n'a pas de réponse, montrer une alerte et arrêter
+            alert(`Veuillez répondre à la question ${i}.`);
+            // Faire défiler vers la question non répondue
+            const questionElement = document.querySelector(`input[name="question_${i}"]`).closest('.mb-4');
+            questionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            questionElement.style.border = '2px solid #dc3545';
+            setTimeout(() => {
+                questionElement.style.border = '';
+            }, 3000);
+            return;
         }
     }
     
-    if (responses.length !== {{ questions|length }}) {
+    if (responses.length !== totalQuestions) {
         alert('Veuillez répondre à toutes les questions.');
         return;
     }

@@ -5,50 +5,63 @@
 
 {% block content %}
 <div class="container my-5">
-    <div class="row">
-        <div class="col-md-8 mx-auto">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
             <div class="card">
-                <div class="card-header bg-primary text-white">
+                <div class="card-header bg-success text-white">
                     <h4 class="mb-0">
-                        <i class="fas fa-user-circle"></i> Mon Profil d'Orientation
+                        <i class="fas fa-user"></i> Mon Profil d'Orientation
                     </h4>
                 </div>
                 <div class="card-body">
-                    <div id="profileContent">
-                        <div class="text-center py-5">
-                            <i class="fas fa-spinner fa-spin fa-3x text-muted"></i>
-                            <p class="mt-3 text-muted">Chargement de votre profil...</p>
-                        </div>
-                    </div>
-                    
-                    <!-- Formulaire pour sauvegarder les infos personnelles -->
-                    <div class="mt-4 p-3 border rounded">
-                        <h6><i class="fas fa-edit"></i> Mes Informations</h6>
-                        <form id="profileForm">
+                    <div id="profileForm" style="display: block;">
+                        <h6>Informations personnelles :</h6>
+                        <form id="candidateInfoForm">
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Nom complet</label>
-                                    <input type="text" class="form-control" id="fullName" placeholder="Votre nom">
+                                    <input type="text" class="form-control" id="candidateName" placeholder="Votre nom">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Email</label>
-                                    <input type="email" class="form-control" id="email" placeholder="votre@email.com">
+                                    <input type="email" class="form-control" id="candidateEmail" placeholder="votre@email.com">
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Téléphone</label>
-                                    <input type="tel" class="form-control" id="phone" placeholder="+216 XX XXX XXX">
+                                    <input type="tel" class="form-control" id="candidatePhone" placeholder="+216 XX XXX XXX">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Date de naissance</label>
-                                    <input type="date" class="form-control" id="birthDate">
+                                    <label class="form-label">ID Session</label>
+                                    <input type="text" class="form-control" id="sessionIdInput" readonly>
                                 </div>
                             </div>
-                            <button type="submit" class="btn btn-success">
-                                <i class="fas fa-save"></i> Sauvegarder
-                            </button>
+                            <div class="text-center">
+                                <button type="button" class="btn btn-success" onclick="saveProfile()">
+                                    <i class="fas fa-save"></i> Sauvegarder
+                                </button>
+                                <button type="button" class="btn btn-info ms-2" onclick="loadProfile()">
+                                    <i class="fas fa-download"></i> Charger mon profil
+                                </button>
+                            </div>
                         </form>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div id="profileData" style="display: none;">
+                        <h6>Résultats de votre test :</h6>
+                        <div id="profileContent"></div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a href="/questionnaire" class="btn btn-primary">
+                            <i class="fas fa-redo"></i> Refaire le test
+                        </a>
+                        <a href="/chat" class="btn btn-warning ms-2">
+                            <i class="fas fa-comments"></i> Discuter de mes résultats
+                        </a>
                     </div>
                 </div>
             </div>
@@ -59,157 +72,37 @@
 
 {% block scripts %}
 <script>
-// Charger le profil au chargement de la page
+// Initialiser l'ID de session
 document.addEventListener('DOMContentLoaded', function() {
-    loadProfile();
+    let sessionId = localStorage.getItem('sessionId');
+    if (!sessionId) {
+        sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('sessionId', sessionId);
+    }
+    document.getElementById('sessionIdInput').value = sessionId;
+    
+    // Charger les infos si elles existent
+    const savedInfo = localStorage.getItem('candidateInfo');
+    if (savedInfo) {
+        const info = JSON.parse(savedInfo);
+        document.getElementById('candidateName').value = info.name || '';
+        document.getElementById('candidateEmail').value = info.email || '';
+        document.getElementById('candidatePhone').value = info.phone || '';
+    }
 });
 
-function loadProfile() {
-    const sessionId = localStorage.getItem('sessionId') || generateSessionId();
-    
-    fetch('/api/profile/' + sessionId)
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            displayProfile(data.profile);
-        } else {
-            document.getElementById('profileContent').innerHTML = `
-                <div class="text-center py-5">
-                    <i class="fas fa-user-plus fa-3x text-info"></i>
-                    <h5 class="mt-3">Pas encore de profil</h5>
-                    <p class="text-muted">Commencez par faire le test d'orientation !</p>
-                    <a href="/questionnaire" class="btn btn-primary">Commencer le test</a>
-                </div>
-            `;
-        }
-    })
-    .catch(error => {
-        console.error('Erreur:', error);
-        document.getElementById('profileContent').innerHTML = `
-            <div class="alert alert-danger">
-                <i class="fas fa-exclamation-triangle"></i> 
-                Erreur lors du chargement du profil
-            </div>
-        `;
-    });
-}
-
-function displayProfile(profile) {
-    const riasecLabels = {
-        'realistic': 'Réaliste (Technique)',
-        'investigative': 'Investigateur (Analyse)', 
-        'artistic': 'Artistique (Créatif)',
-        'social': 'Social (Aide)',
-        'enterprising': 'Entreprenant (Leader)',
-        'conventional': 'Conventionnel (Organisation)'
-    };
-    
-    const profileHtml = `
-        <div class="row">
-            <div class="col-md-6">
-                <h6><i class="fas fa-chart-pie"></i> Votre Profil RIASEC</h6>
-                <div class="riasec-scores">
-                    ${Object.entries(profile.riasec_scores || {}).map(([key, value]) => `
-                        <div class="mb-2">
-                            <small class="text-muted">${riasecLabels[key] || key}</small>
-                            <div class="progress" style="height: 20px;">
-                                <div class="progress-bar bg-info" style="width: ${(value/10)*100}%">
-                                    ${value}/10
-                                </div>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-            <div class="col-md-6">
-                <h6><i class="fas fa-bullseye"></i> Recommandations</h6>
-                <div class="alert alert-info">
-                    <strong>Profil dominant:</strong> ${riasecLabels[profile.profil_dominant] || profile.profil_dominant}
-                </div>
-                <h6><i class="fas fa-briefcase"></i> Métiers suggérés:</h6>
-                <ul class="list-group list-group-flush">
-                    ${(profile.metiers || []).slice(0, 3).map(metier => `
-                        <li class="list-group-item px-0">
-                            <strong>${metier.nom}</strong><br>
-                            <small class="text-muted">${metier.description}</small>
-                        </li>
-                    `).join('')}
-                </ul>
-            </div>
-        </div>
-        
-        <hr>
-        
-        <div class="row">
-            <div class="col-md-4">
-                <div class="card bg-light">
-                    <div class="card-body text-center">
-                        <i class="fas fa-brain fa-2x text-primary mb-2"></i>
-                        <h6>Gestion du stress</h6>
-                        <span class="badge bg-primary">${profile.stress_management || 'Non évalué'}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card bg-light">
-                    <div class="card-body text-center">
-                        <i class="fas fa-battery-three-quarters fa-2x text-success mb-2"></i>
-                        <h6>Niveau de confiance</h6>
-                        <span class="badge bg-success">${profile.confidence_level || 'Non évalué'}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card bg-light">
-                    <div class="card-body text-center">
-                        <i class="fas fa-fire fa-2x text-danger mb-2"></i>
-                        <h6>Motivation principale</h6>
-                        <span class="badge bg-danger">${profile.motivation_profile || 'Non évalué'}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        ${profile.language_skills ? `
-        <hr>
-        <h6><i class="fas fa-language"></i> Compétences linguistiques</h6>
-        <div class="row">
-            ${Object.entries(profile.language_skills).map(([lang, level]) => `
-                <div class="col-md-4 mb-2">
-                    <span class="badge bg-secondary me-2">${lang.charAt(0).toUpperCase() + lang.slice(1)}</span>
-                    <span class="badge bg-outline-primary">${level}</span>
-                </div>
-            `).join('')}
-        </div>
-        ` : ''}
-    `;
-    
-    document.getElementById('profileContent').innerHTML = profileHtml;
-}
-
-function generateSessionId() {
-    const sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-    localStorage.setItem('sessionId', sessionId);
-    return sessionId;
-}
-
-// Sauvegarder les informations personnelles
-document.getElementById('profileForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    const sessionId = localStorage.getItem('sessionId');
-    if (!sessionId) {
-        alert('Veuillez d\'abord faire le test d\'orientation');
-        return;
-    }
-    
+function saveProfile() {
+    const sessionId = document.getElementById('sessionIdInput').value;
     const candidateInfo = {
-        name: document.getElementById('fullName').value,
-        email: document.getElementById('email').value,
-        phone: document.getElementById('phone').value,
-        birthDate: document.getElementById('birthDate').value
+        name: document.getElementById('candidateName').value,
+        email: document.getElementById('candidateEmail').value,
+        phone: document.getElementById('candidatePhone').value
     };
     
+    // Sauvegarder localement
+    localStorage.setItem('candidateInfo', JSON.stringify(candidateInfo));
+    
+    // Sauvegarder sur le serveur
     fetch('/api/profile/update', {
         method: 'POST',
         headers: {
@@ -223,15 +116,99 @@ document.getElementById('profileForm').addEventListener('submit', function(e) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert('✅ Informations sauvegardées avec succès !');
+            alert('✅ Profil sauvegardé avec succès !');
         } else {
-            alert('❌ Erreur lors de la sauvegarde');
+            alert('❌ Erreur lors de la sauvegarde : ' + (data.error || 'Erreur inconnue'));
         }
     })
     .catch(error => {
         console.error('Erreur:', error);
         alert('❌ Erreur lors de la sauvegarde');
     });
-});
+}
+
+function loadProfile() {
+    const sessionId = document.getElementById('sessionIdInput').value;
+    
+    fetch(`/api/profile/${sessionId}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.profile) {
+            displayProfileData(data.profile);
+            document.getElementById('profileData').style.display = 'block';
+            
+            // Remplir les champs avec les infos du profil
+            if (data.profile.name) document.getElementById('candidateName').value = data.profile.name;
+            if (data.profile.email) document.getElementById('candidateEmail').value = data.profile.email;
+            if (data.profile.phone) document.getElementById('candidatePhone').value = data.profile.phone;
+        } else {
+            alert('❌ Aucun profil trouvé pour cette session. Veuillez d\'abord passer le test d\'orientation.');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('❌ Erreur lors du chargement du profil');
+    });
+}
+
+function displayProfileData(profile) {
+    const container = document.getElementById('profileContent');
+    
+    let html = `
+        <div class="alert alert-success">
+            <h6><i class="fas fa-user-check"></i> Profil trouvé !</h6>
+            <p><strong>Créé le :</strong> ${new Date(profile.created_at).toLocaleDateString('fr-FR')}</p>
+            <p><strong>Dernière mise à jour :</strong> ${new Date(profile.updated_at).toLocaleDateString('fr-FR')}</p>
+        </div>
+    `;
+    
+    if (profile.riasec_scores) {
+        html += '<h6><i class="fas fa-chart-bar"></i> Vos scores RIASEC :</h6>';
+        html += '<div class="row mb-3">';
+        
+        const riasecLabels = {
+            'realistic': 'Réaliste (Technique)',
+            'investigative': 'Investigateur (Scientifique)',
+            'artistic': 'Artistique (Créatif)',
+            'social': 'Social (Humain)',
+            'enterprising': 'Entreprenant (Leadership)',
+            'conventional': 'Conventionnel (Organisation)'
+        };
+        
+        Object.entries(profile.riasec_scores).forEach(([key, value]) => {
+            const percentage = Math.min(100, (value / Math.max(...Object.values(profile.riasec_scores))) * 100);
+            html += `
+                <div class="col-md-6 mb-2">
+                    <small><strong>${riasecLabels[key] || key}:</strong></small>
+                    <div class="progress">
+                        <div class="progress-bar" style="width: ${percentage}%">${value}</div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+    }
+    
+    if (profile.recommendations && profile.recommendations.length > 0) {
+        html += '<h6><i class="fas fa-briefcase"></i> Métiers recommandés :</h6>';
+        html += '<div class="row">';
+        profile.recommendations.slice(0, 4).forEach(metier => {
+            html += `
+                <div class="col-md-6 mb-2">
+                    <div class="card border-success">
+                        <div class="card-body p-2">
+                            <h6 class="card-title small text-success">${metier.nom}</h6>
+                            <p class="card-text small">${metier.description}</p>
+                            <span class="badge bg-success small">${metier.niveau}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+    }
+    
+    container.innerHTML = html;
+}
 </script>
 {% endblock %}
