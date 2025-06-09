@@ -2,6 +2,8 @@
 from flask import Flask, render_template, request, jsonify
 import json
 import random
+import uuid
+from database import save_candidate_response, get_candidate_history, update_statistics
 
 app = Flask(__name__)
 
@@ -280,23 +282,91 @@ questions_psychotechniques = [
         "section": "2B. Environnement de travail"
     },
     
-    # SECTION 3: Formation
+    # NOUVELLES QUESTIONS IMPORTANTES
     {
         "id": 22,
+        "question": "Comment gères-tu le stress et la pression?",
+        "options": [
+            "Je reste calme et réfléchi", 
+            "Je demande de l'aide", 
+            "Je m'organise mieux", 
+            "J'ai du mal à gérer",
+            "Ça me motive"
+        ],
+        "type": "stress_management",
+        "section": "2C. Gestion du stress"
+    },
+    {
+        "id": 23,
+        "question": "Quelle est ta principale source de motivation?",
+        "options": [
+            "Réussir financièrement",
+            "Aider les autres", 
+            "Être reconnu(e)",
+            "Apprendre constamment",
+            "Avoir du temps libre",
+            "Créer quelque chose"
+        ],
+        "type": "main_motivation",
+        "section": "2C. Motivations profondes"
+    },
+    {
+        "id": 24,
+        "question": "Ton niveau de confiance en toi pour apprendre un nouveau métier:",
+        "options": [
+            "Très confiant(e)", 
+            "Plutôt confiant(e)", 
+            "Moyennement confiant(e)", 
+            "Pas très confiant(e)",
+            "Ça dépend du domaine"
+        ],
+        "type": "self_confidence",
+        "section": "2C. Confiance en soi"
+    },
+    {
+        "id": 25,
+        "question": "Quel type d'horaires préfères-tu?",
+        "options": [
+            "Horaires fixes (9h-17h)", 
+            "Horaires flexibles", 
+            "Travail de nuit", 
+            "Week-ends inclus",
+            "Temps partiel"
+        ],
+        "type": "schedule_preference",
+        "section": "2C. Préférences horaires"
+    },
+    {
+        "id": 26,
+        "question": "Ton rapport à l'autorité:",
+        "options": [
+            "J'aime recevoir des directives claires",
+            "Je préfère l'autonomie", 
+            "J'aime diriger les autres", 
+            "Je fonctionne bien en équipe égalitaire",
+            "Ça dépend du contexte"
+        ],
+        "type": "authority_relationship", 
+        "section": "2C. Relation à l'autorité"
+    },
+    
+    # SECTION 3: Formation - Questions réorganisées
+    {
+        "id": 27,
         "question": "Quelle durée de formation préfères-tu?",
         "options": ["Moins de 6 mois", "6 à 12 mois", "Plus d'un an"],
         "type": "training_duration",
         "section": "3A. Type de formation recherchée"
     },
     {
-        "id": 23,
+        "id": 28,
         "question": "Préférence de format:",
         "options": ["Présentiel", "À distance", "Hybride"],
         "type": "training_format",
         "section": "3A. Type de formation recherchée"
     },
     {
-        "id": 24,
+        "id": 29,
         "question": "Tes compétences actuelles à valoriser (choix multiples):",
         "options": [
             "Informatique", 
@@ -310,6 +380,36 @@ questions_psychotechniques = [
         "section": "3B. Compétences actuelles",
         "multiple": True,
         "max_choices": 4
+    },
+    
+    # SECTION 4: Questions sur l'emploi et le marché du travail
+    {
+        "id": 30,
+        "question": "Accepterais-tu un stage non rémunéré pour acquérir de l'expérience?",
+        "options": ["Oui, sans problème", "Seulement si c'est court", "Non, j'ai besoin d'un revenu", "Ça dépend du domaine"],
+        "type": "internship_acceptance",
+        "section": "4A. Acceptation stage"
+    },
+    {
+        "id": 31,
+        "question": "Ton niveau en français:",
+        "options": ["Excellent", "Bon", "Moyen", "Faible"],
+        "type": "french_level",
+        "section": "4B. Compétences linguistiques"
+    },
+    {
+        "id": 32,
+        "question": "Ton niveau en arabe:",
+        "options": ["Excellent", "Bon", "Moyen", "Faible"],
+        "type": "arabic_level", 
+        "section": "4B. Compétences linguistiques"
+    },
+    {
+        "id": 33,
+        "question": "Ton niveau en anglais:",
+        "options": ["Excellent", "Bon", "Moyen", "Faible"],
+        "type": "english_level",
+        "section": "4B. Compétences linguistiques"
     }
 ]
 
@@ -411,6 +511,8 @@ def emplois():
 @app.route('/api/analyze', methods=['POST'])
 def analyze_responses():
     responses = request.json.get('responses', [])
+    session_id = request.json.get('session_id', str(uuid.uuid4()))
+    candidate_info = request.json.get('candidate_info', {})
     
     # Analyser le profil utilisateur de base
     profil = {
@@ -469,7 +571,14 @@ def analyze_responses():
     if profil['passion']:
         message += f"Passionné(e) par: {profil['passion']}."
     
-    return jsonify({
+    # Analyser les nouvelles dimensions
+    stress_management = analyser_gestion_stress(responses)
+    confidence_level = analyser_niveau_confiance(responses)
+    motivation_profile = analyser_motivation_profonde(responses)
+    language_skills = analyser_competences_linguistiques(responses)
+    
+    result = {
+        'session_id': session_id,
         'profil': profil,
         'riasec_scores': scores_riasec,
         'profil_dominant': profil_dominant,
@@ -478,8 +587,19 @@ def analyze_responses():
         'metiers': metiers_recommandes,
         'formations': formations_recommandees,
         'message': message,
-        'conseils': generer_conseils_personnalises(profil_dominant, profil, style_decision)
-    })
+        'conseils': generer_conseils_personnalises(profil_dominant, profil, style_decision),
+        'stress_management': stress_management,
+        'confidence_level': confidence_level,
+        'motivation_profile': motivation_profile,
+        'language_skills': language_skills,
+        'score_total': calculer_score_compatibilite(scores_riasec, profil_dominant)
+    }
+    
+    # Sauvegarder dans la base de données
+    save_candidate_response(session_id, responses, result, candidate_info)
+    update_statistics()
+    
+    return jsonify(result)
 
 def analyser_profil_decision(responses):
     """Analyser le style de décision basé sur les questions 16, 17, 18"""
@@ -585,6 +705,68 @@ def analyser_riasec_enrichi(responses):
             scores_riasec[domain_mapping[responses[18]]] += 2
     
     return scores_riasec
+
+def analyser_gestion_stress(responses):
+    """Analyser la gestion du stress (question 22)"""
+    if len(responses) > 21:
+        stress_responses = {
+            0: "Excellente gestion du stress",
+            1: "Bon esprit d'équipe", 
+            2: "Bonnes capacités d'organisation",
+            3: "Besoin d'accompagnement",
+            4: "Travaille bien sous pression"
+        }
+        return stress_responses.get(responses[21], "Non évalué")
+    return "Non évalué"
+
+def analyser_niveau_confiance(responses):
+    """Analyser le niveau de confiance en soi (question 24)"""
+    if len(responses) > 23:
+        confidence_levels = {
+            0: "Très confiant", 1: "Confiant", 2: "Modéré", 
+            3: "À développer", 4: "Variable"
+        }
+        return confidence_levels.get(responses[23], "Non évalué")
+    return "Non évalué"
+
+def analyser_motivation_profonde(responses):
+    """Analyser la motivation principale (question 23)"""
+    if len(responses) > 22:
+        motivations = {
+            0: "Orienté argent", 1: "Orienté social", 2: "Orienté reconnaissance",
+            3: "Orienté apprentissage", 4: "Orienté équilibre", 5: "Orienté création"
+        }
+        return motivations.get(responses[22], "Non évalué")
+    return "Non évalué"
+
+def analyser_competences_linguistiques(responses):
+    """Analyser les compétences linguistiques (questions 31-33)"""
+    languages = {}
+    if len(responses) > 30:
+        levels = ["Faible", "Moyen", "Bon", "Excellent"]
+        languages['français'] = levels[min(responses[30], 3)] if responses[30] < 4 else "Non évalué"
+    if len(responses) > 31:
+        levels = ["Faible", "Moyen", "Bon", "Excellent"]
+        languages['arabe'] = levels[min(responses[31], 3)] if responses[31] < 4 else "Non évalué"
+    if len(responses) > 32:
+        levels = ["Faible", "Moyen", "Bon", "Excellent"]
+        languages['anglais'] = levels[min(responses[32], 3)] if responses[32] < 4 else "Non évalué"
+    return languages
+
+def calculer_score_compatibilite(scores_riasec, profil_dominant):
+    """Calculer un score de compatibilité sur 100"""
+    if not scores_riasec:
+        return 50
+    
+    score_max = max(scores_riasec.values())
+    score_total = sum(scores_riasec.values())
+    
+    if score_total == 0:
+        return 50
+    
+    # Score basé sur la dominance du profil principal
+    compatibilite = min(100, int((score_max / score_total) * 100))
+    return compatibilite
 
 def generer_conseils_personnalises(profil_dominant, profil, style_decision=None):
     conseils_base = {
@@ -977,6 +1159,47 @@ def analyze_conversation_profile(answers):
         'formations': formations,
         'conseil': conseil
     }
+
+@app.route('/profile')
+def profile():
+    return render_template('profile.html')
+
+@app.route('/api/profile/<session_id>')
+def get_profile(session_id):
+    profile_data = get_candidate_history(session_id)
+    if profile_data:
+        return jsonify({'success': True, 'profile': profile_data})
+    else:
+        return jsonify({'success': False, 'message': 'Profil non trouvé'})
+
+@app.route('/api/profile/update', methods=['POST'])
+def update_profile():
+    session_id = request.json.get('session_id')
+    candidate_info = request.json.get('candidate_info', {})
+    
+    # Mettre à jour les informations du candidat
+    conn = sqlite3.connect('orientation_responses.db')
+    cursor = conn.cursor()
+    
+    try:
+        cursor.execute('''
+            UPDATE candidate_responses 
+            SET name = ?, email = ?, phone = ?, updated_at = ?
+            WHERE session_id = ?
+        ''', (
+            candidate_info.get('name', ''),
+            candidate_info.get('email', ''),
+            candidate_info.get('phone', ''),
+            datetime.now().isoformat(),
+            session_id
+        ))
+        conn.commit()
+        return jsonify({'success': True})
+    except Exception as e:
+        print(f"Erreur mise à jour profil: {e}")
+        return jsonify({'success': False, 'error': str(e)})
+    finally:
+        conn.close()
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

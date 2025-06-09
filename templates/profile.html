@@ -1,0 +1,237 @@
+
+{% extends "base.html" %}
+
+{% block title %}Mon Profil - Portail Orientation{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-circle"></i> Mon Profil d'Orientation
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div id="profileContent">
+                        <div class="text-center py-5">
+                            <i class="fas fa-spinner fa-spin fa-3x text-muted"></i>
+                            <p class="mt-3 text-muted">Chargement de votre profil...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Formulaire pour sauvegarder les infos personnelles -->
+                    <div class="mt-4 p-3 border rounded">
+                        <h6><i class="fas fa-edit"></i> Mes Informations</h6>
+                        <form id="profileForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Nom complet</label>
+                                    <input type="text" class="form-control" id="fullName" placeholder="Votre nom">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email" placeholder="votre@email.com">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Téléphone</label>
+                                    <input type="tel" class="form-control" id="phone" placeholder="+216 XX XXX XXX">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Date de naissance</label>
+                                    <input type="date" class="form-control" id="birthDate">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Sauvegarder
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Charger le profil au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+    loadProfile();
+});
+
+function loadProfile() {
+    const sessionId = localStorage.getItem('sessionId') || generateSessionId();
+    
+    fetch('/api/profile/' + sessionId)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayProfile(data.profile);
+        } else {
+            document.getElementById('profileContent').innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-user-plus fa-3x text-info"></i>
+                    <h5 class="mt-3">Pas encore de profil</h5>
+                    <p class="text-muted">Commencez par faire le test d'orientation !</p>
+                    <a href="/questionnaire" class="btn btn-primary">Commencer le test</a>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        document.getElementById('profileContent').innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i> 
+                Erreur lors du chargement du profil
+            </div>
+        `;
+    });
+}
+
+function displayProfile(profile) {
+    const riasecLabels = {
+        'realistic': 'Réaliste (Technique)',
+        'investigative': 'Investigateur (Analyse)', 
+        'artistic': 'Artistique (Créatif)',
+        'social': 'Social (Aide)',
+        'enterprising': 'Entreprenant (Leader)',
+        'conventional': 'Conventionnel (Organisation)'
+    };
+    
+    const profileHtml = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6><i class="fas fa-chart-pie"></i> Votre Profil RIASEC</h6>
+                <div class="riasec-scores">
+                    ${Object.entries(profile.riasec_scores || {}).map(([key, value]) => `
+                        <div class="mb-2">
+                            <small class="text-muted">${riasecLabels[key] || key}</small>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar bg-info" style="width: ${(value/10)*100}%">
+                                    ${value}/10
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6><i class="fas fa-bullseye"></i> Recommandations</h6>
+                <div class="alert alert-info">
+                    <strong>Profil dominant:</strong> ${riasecLabels[profile.profil_dominant] || profile.profil_dominant}
+                </div>
+                <h6><i class="fas fa-briefcase"></i> Métiers suggérés:</h6>
+                <ul class="list-group list-group-flush">
+                    ${(profile.metiers || []).slice(0, 3).map(metier => `
+                        <li class="list-group-item px-0">
+                            <strong>${metier.nom}</strong><br>
+                            <small class="text-muted">${metier.description}</small>
+                        </li>
+                    `).join('')}
+                </ul>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <i class="fas fa-brain fa-2x text-primary mb-2"></i>
+                        <h6>Gestion du stress</h6>
+                        <span class="badge bg-primary">${profile.stress_management || 'Non évalué'}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <i class="fas fa-battery-three-quarters fa-2x text-success mb-2"></i>
+                        <h6>Niveau de confiance</h6>
+                        <span class="badge bg-success">${profile.confidence_level || 'Non évalué'}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <i class="fas fa-fire fa-2x text-danger mb-2"></i>
+                        <h6>Motivation principale</h6>
+                        <span class="badge bg-danger">${profile.motivation_profile || 'Non évalué'}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        ${profile.language_skills ? `
+        <hr>
+        <h6><i class="fas fa-language"></i> Compétences linguistiques</h6>
+        <div class="row">
+            ${Object.entries(profile.language_skills).map(([lang, level]) => `
+                <div class="col-md-4 mb-2">
+                    <span class="badge bg-secondary me-2">${lang.charAt(0).toUpperCase() + lang.slice(1)}</span>
+                    <span class="badge bg-outline-primary">${level}</span>
+                </div>
+            `).join('')}
+        </div>
+        ` : ''}
+    `;
+    
+    document.getElementById('profileContent').innerHTML = profileHtml;
+}
+
+function generateSessionId() {
+    const sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    localStorage.setItem('sessionId', sessionId);
+    return sessionId;
+}
+
+// Sauvegarder les informations personnelles
+document.getElementById('profileForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const sessionId = localStorage.getItem('sessionId');
+    if (!sessionId) {
+        alert('Veuillez d\'abord faire le test d\'orientation');
+        return;
+    }
+    
+    const candidateInfo = {
+        name: document.getElementById('fullName').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        birthDate: document.getElementById('birthDate').value
+    };
+    
+    fetch('/api/profile/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            session_id: sessionId,
+            candidate_info: candidateInfo
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('✅ Informations sauvegardées avec succès !');
+        } else {
+            alert('❌ Erreur lors de la sauvegarde');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('❌ Erreur lors de la sauvegarde');
+    });
+});
+</script>
+{% endblock %}

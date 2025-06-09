@@ -75,13 +75,23 @@ document.getElementById('questionnaireForm').addEventListener('submit', function
         return;
     }
     
+    // Générer ou récupérer session ID
+    let sessionId = localStorage.getItem('sessionId');
+    if (!sessionId) {
+        sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('sessionId', sessionId);
+    }
+    
     // Envoyer les réponses pour analyse
     fetch('/api/analyze', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ responses: responses })
+        body: JSON.stringify({ 
+            responses: responses,
+            session_id: sessionId
+        })
     })
     .then(response => response.json())
     .then(data => {
