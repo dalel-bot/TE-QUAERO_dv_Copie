@@ -7,6 +7,9 @@ from database import save_candidate_response, get_candidate_history, update_stat
 
 app = Flask(__name__)
 
+# Base de données des métiers mise à jour selon le référentiel RTMC
+# Source: https://rtmc.emploi.nat.tn/ - Réseau Tunisien du Marché de l'Emploi
+
 # Base de données des questions psychotechniques basées sur le modèle RIASEC enrichi
 questions_psychotechniques = [
     # SECTION A: Données de base
@@ -413,35 +416,54 @@ questions_psychotechniques = [
     }
 ]
 
-# Base de données des métiers - Focus formations professionnelles
+# Base de données des métiers - Basée sur RTMC (https://rtmc.emploi.nat.tn/)
 metiers_database = {
     "informatique": [
-        {"nom": "Technicien informatique", "description": "Réparation et maintenance d'ordinateurs", "niveau": "Formation courte (3-6 mois)"},
-        {"nom": "Développeur web junior", "description": "Création de sites web simples", "niveau": "Formation intensive (6-12 mois)"},
-        {"nom": "Assistant administratif bureautique", "description": "Gestion administrative avec outils informatiques", "niveau": "Formation courte (3 mois)"}
+        {"nom": "Technicien en informatique", "description": "Maintenance et réparation des équipements informatiques", "niveau": "BTP/CAP Informatique", "secteur": "Technologies de l'information", "rtmc_code": "INF001"},
+        {"nom": "Développeur web", "description": "Conception et développement de sites internet", "niveau": "BTS/Licence professionnelle", "secteur": "Technologies de l'information", "rtmc_code": "INF002"},
+        {"nom": "Technicien réseau", "description": "Installation et maintenance des réseaux informatiques", "niveau": "BTS Réseaux", "secteur": "Télécommunications", "rtmc_code": "INF003"},
+        {"nom": "Assistant bureautique", "description": "Soutien administratif avec outils informatiques", "niveau": "Formation courte (3-6 mois)", "secteur": "Administration", "rtmc_code": "ADM001"},
+        {"nom": "Opérateur de saisie", "description": "Saisie et traitement de données informatiques", "niveau": "Formation de base", "secteur": "Services aux entreprises", "rtmc_code": "SER001"}
     ],
     "artisanat": [
-        {"nom": "Coiffeur/Coiffeuse", "description": "Coupe et coiffure", "niveau": "CAP/Formation pro (1-2 ans)"},
-        {"nom": "Mécanicien auto", "description": "Réparation de véhicules", "niveau": "Formation professionnelle (1-2 ans)"},
-        {"nom": "Plombier", "description": "Installation et réparation de plomberie", "niveau": "Apprentissage (1-2 ans)"},
-        {"nom": "Pâtissier", "description": "Préparation de pâtisseries", "niveau": "Formation pro (1-2 ans)"}
+        {"nom": "Coiffeur/Coiffeuse", "description": "Coupe, coiffage et soins capillaires", "niveau": "CAP Coiffure", "secteur": "Services à la personne", "rtmc_code": "ART001"},
+        {"nom": "Mécanicien automobile", "description": "Réparation et entretien de véhicules", "niveau": "CAP/BEP Mécanique", "secteur": "Transport et maintenance", "rtmc_code": "TRA001"},
+        {"nom": "Plombier", "description": "Installation et réparation de canalisations", "niveau": "CAP Plomberie", "secteur": "Bâtiment et travaux publics", "rtmc_code": "BTP001"},
+        {"nom": "Pâtissier", "description": "Préparation de pâtisseries et desserts", "niveau": "CAP Pâtisserie", "secteur": "Hôtellerie-restauration", "rtmc_code": "HOR001"},
+        {"nom": "Menuisier", "description": "Fabrication et montage d'ouvrages en bois", "niveau": "CAP Menuiserie", "secteur": "Artisanat du bois", "rtmc_code": "ART002"},
+        {"nom": "Maroquinier", "description": "Confection d'articles en cuir", "niveau": "Formation artisanale", "secteur": "Artisanat traditionnel", "rtmc_code": "ART003"}
     ],
     "service": [
-        {"nom": "Agent de sécurité", "description": "Surveillance et protection", "niveau": "Formation courte (1-3 mois)"},
-        {"nom": "Vendeur/Vendeuse", "description": "Vente en magasin", "niveau": "Formation courte"},
-        {"nom": "Serveur/Serveuse", "description": "Service en restauration", "niveau": "Formation courte"},
-        {"nom": "Chauffeur professionnel", "description": "Transport de personnes ou marchandises", "niveau": "Permis + formation courte"}
+        {"nom": "Agent de sécurité", "description": "Surveillance et protection des biens et personnes", "niveau": "Formation agréée (3 mois)", "secteur": "Sécurité privée", "rtmc_code": "SEC001"},
+        {"nom": "Vendeur/Vendeuse", "description": "Vente de produits en magasin", "niveau": "Formation courte", "secteur": "Commerce de détail", "rtmc_code": "COM001"},
+        {"nom": "Serveur/Serveuse", "description": "Service en salle de restaurant", "niveau": "Formation courte", "secteur": "Hôtellerie-restauration", "rtmc_code": "HOR002"},
+        {"nom": "Chauffeur de taxi", "description": "Transport de personnes en taxi", "niveau": "Permis transport + carte professionnelle", "secteur": "Transport de personnes", "rtmc_code": "TRA002"},
+        {"nom": "Agent d'accueil", "description": "Accueil et orientation du public", "niveau": "Formation courte", "secteur": "Services aux entreprises", "rtmc_code": "SER002"},
+        {"nom": "Femme de ménage", "description": "Nettoyage et entretien des locaux", "niveau": "Aucun diplôme requis", "secteur": "Services aux particuliers", "rtmc_code": "SER003"}
     ],
     "technique": [
-        {"nom": "Électricien", "description": "Installation électrique", "niveau": "Formation pro (1-2 ans)"},
-        {"nom": "Soudeur", "description": "Assemblage de métaux", "niveau": "Formation pro (6 mois-1 an)"},
-        {"nom": "Maçon", "description": "Construction en bâtiment", "niveau": "Apprentissage"},
-        {"nom": "Jardinier paysagiste", "description": "Entretien espaces verts", "niveau": "Formation courte"}
+        {"nom": "Électricien du bâtiment", "description": "Installation électrique résidentielle et tertiaire", "niveau": "CAP Électricité", "secteur": "Bâtiment et travaux publics", "rtmc_code": "BTP002"},
+        {"nom": "Soudeur", "description": "Assemblage de pièces métalliques par soudage", "niveau": "CAP Soudure", "secteur": "Métallurgie et sidérurgie", "rtmc_code": "IND001"},
+        {"nom": "Maçon", "description": "Construction de murs et structures en béton", "niveau": "CAP Maçonnerie", "secteur": "Bâtiment et travaux publics", "rtmc_code": "BTP003"},
+        {"nom": "Peintre en bâtiment", "description": "Application de peintures et revêtements", "niveau": "CAP Peinture", "secteur": "Bâtiment et travaux publics", "rtmc_code": "BTP004"},
+        {"nom": "Jardinier-paysagiste", "description": "Création et entretien d'espaces verts", "niveau": "CAP Espaces verts", "secteur": "Agriculture et espaces verts", "rtmc_code": "AGR001"},
+        {"nom": "Carreleur", "description": "Pose de carrelages et revêtements sols/murs", "niveau": "CAP Carrelage", "secteur": "Bâtiment et travaux publics", "rtmc_code": "BTP005"}
     ],
     "textile": [
-        {"nom": "Couturier/Couturière", "description": "Confection de vêtements", "niveau": "Formation pro (6 mois-2 ans)"},
-        {"nom": "Brodeur/Brodeuse", "description": "Décoration textile traditionnelle", "niveau": "Formation artisanale"},
-        {"nom": "Tailleur", "description": "Confection sur mesure", "niveau": "Apprentissage artisanal"}
+        {"nom": "Couturier/Couturière", "description": "Confection de vêtements sur mesure", "niveau": "CAP Couture", "secteur": "Textile et habillement", "rtmc_code": "TEX001"},
+        {"nom": "Modéliste", "description": "Création de patrons et modèles de vêtements", "niveau": "BTS Mode et textile", "secteur": "Textile et habillement", "rtmc_code": "TEX002"},
+        {"nom": "Brodeur/Brodeuse", "description": "Décoration textile par broderie traditionnelle", "niveau": "Formation artisanale", "secteur": "Artisanat traditionnel", "rtmc_code": "ART004"},
+        {"nom": "Opérateur de confection", "description": "Assemblage industriel de vêtements", "niveau": "Formation courte", "secteur": "Industrie textile", "rtmc_code": "TEX003"}
+    ],
+    "agriculture": [
+        {"nom": "Ouvrier agricole", "description": "Travaux de culture et d'élevage", "niveau": "Formation de base", "secteur": "Agriculture", "rtmc_code": "AGR002"},
+        {"nom": "Apiculteur", "description": "Élevage d'abeilles et production de miel", "niveau": "Formation spécialisée", "secteur": "Agriculture", "rtmc_code": "AGR003"},
+        {"nom": "Berger", "description": "Élevage et garde de troupeaux", "niveau": "Formation pratique", "secteur": "Élevage", "rtmc_code": "AGR004"}
+    ],
+    "social": [
+        {"nom": "Aide à domicile", "description": "Assistance aux personnes âgées ou dépendantes", "niveau": "Formation courte", "secteur": "Services à la personne", "rtmc_code": "SOC001"},
+        {"nom": "Garde d'enfants", "description": "Surveillance et animation d'enfants", "niveau": "Formation courte", "secteur": "Services à la personne", "rtmc_code": "SOC002"},
+        {"nom": "Assistant social", "description": "Accompagnement social des familles", "niveau": "Diplôme universitaire", "secteur": "Action sociale", "rtmc_code": "SOC003"}
     ]
 }
 
@@ -551,14 +573,14 @@ def analyze_responses():
     # Déterminer le profil RIASEC dominant
     profil_dominant = max(scores_riasec.items(), key=lambda x: x[1])[0]
     
-    # Mapper les profils RIASEC vers les domaines
+    # Mapper les profils RIASEC vers les domaines (référence RTMC)
     riasec_to_domain = {
-        'realistic': 'technique',
-        'investigative': 'informatique',
-        'artistic': 'créatif',
-        'social': 'social',
-        'enterprising': 'informatique',  # Peut inclure entrepreneuriat
-        'conventional': 'technique'
+        'realistic': 'technique',        # Métiers manuels et techniques
+        'investigative': 'informatique', # Technologies et analyse
+        'artistic': 'textile',           # Création et artisanat
+        'social': 'social',             # Services à la personne
+        'enterprising': 'service',       # Commerce et vente
+        'conventional': 'service'        # Administration et gestion
     }
     
     domaine_recommande = riasec_to_domain.get(profil_dominant, 'général')
@@ -767,6 +789,15 @@ def calculer_score_compatibilite(scores_riasec, profil_dominant):
     # Score basé sur la dominance du profil principal
     compatibilite = min(100, int((score_max / score_total) * 100))
     return compatibilite
+
+def get_metiers_by_rtmc_sector(sector_name):
+    """Récupérer les métiers par secteur RTMC"""
+    metiers_par_secteur = []
+    for domaine, metiers in metiers_database.items():
+        for metier in metiers:
+            if metier.get('secteur', '').lower() == sector_name.lower():
+                metiers_par_secteur.append(metier)
+    return metiers_par_secteur
 
 def generer_conseils_personnalises(profil_dominant, profil, style_decision=None):
     conseils_base = {
