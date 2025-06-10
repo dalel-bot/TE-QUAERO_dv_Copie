@@ -605,8 +605,8 @@ def analyze_responses():
     
     formations_recommandees = formations_database.get(domaine_recommande, formations_database.get('informatique', []))
     
-    # Message personnalisé avec référence RTMC
-    message = f"Profil analysé selon RTMC: {profil['genre']} de {profil['age']}, niveau {profil['education']}, basé(e) à {profil['ville']}. "
+    # Message personnalisé avec référence RTMC et TE QUAERO
+    message = f"TE QUAERO - Profil analysé selon RTMC: {profil['genre']} de {profil['age']}, niveau {profil['education']}, basé(e) à {profil['ville']}. "
     message += f"Profil RIASEC dominant: {profil_dominant.title()}. "
     if profil['passion']:
         message += f"Passionné(e) par: {profil['passion']}. "
@@ -1024,7 +1024,7 @@ def chat_bot():
     if any(keyword in message for keyword in ['bonjour', 'salut', 'hello', 'ahla', 'salem']) and not session['conversation_started']:
         session['conversation_started'] = True
         return jsonify({
-            'response': 'Salut ! 😊 Je suis là pour t\'aider à trouver le métier qui te correspond. On discute tranquillement ensemble ?',
+            'response': 'Salut ! 😊 Je suis TE QUAERO, ton assistant pour trouver le métier qui te correspond. On discute tranquillement ensemble ?',
             'quick_replies': [
                 'Parfait !',
                 'D\'accord',
@@ -1080,7 +1080,7 @@ def chat_bot():
             age_comment = "Parfait, tu as déjà de l\'expérience dans la vie, ça va nous aider !"
         
         return jsonify({
-            'response': f'{age_comment} Et côté études, où en es-tu actuellement ?',
+            'response': f'{age_comment} Et côté études, où en es-tu actuellement ? TE QUAERO s\'adapte à ton niveau !',
             'quick_replies': [
                 'Collège',
                 'Lycée', 
@@ -1287,7 +1287,7 @@ Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions
     # Cas par défaut
     else:
         return jsonify({
-            'response': 'Ahla ! 😊 Ana sahbek fi orientation. T7eb nhkiw bech nla9iw métier mte3ek ideal ?',
+            'response': 'Ahla ! 😊 Ana TE QUAERO, sahbek fi orientation. T7eb nhkiw bech nla9iw métier mte3ek ideal ?',
             'quick_replies': [
                 'Yalla bina !',
                 'Hetha illi yo3jebni',
