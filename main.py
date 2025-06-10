@@ -573,25 +573,44 @@ def analyze_responses():
     # Déterminer le profil RIASEC dominant
     profil_dominant = max(scores_riasec.items(), key=lambda x: x[1])[0]
     
-    # Mapper les profils RIASEC vers les domaines (référence RTMC)
-    riasec_to_domain = {
-        'realistic': 'technique',        # Métiers manuels et techniques
-        'investigative': 'informatique', # Technologies et analyse
-        'artistic': 'textile',           # Création et artisanat
-        'social': 'social',             # Services à la personne
-        'enterprising': 'service',       # Commerce et vente
-        'conventional': 'service'        # Administration et gestion
+    # Mapper les profils RIASEC vers les domaines RTMC
+    riasec_to_rtmc_sectors = {
+        'realistic': ['Bâtiment et travaux publics', 'Transport et maintenance', 'Agriculture'],
+        'investigative': ['Technologies de l\'information', 'Télécommunications'],
+        'artistic': ['Artisanat traditionnel', 'Textile et habillement'],
+        'social': ['Services à la personne', 'Action sociale', 'Hôtellerie-restauration'],
+        'enterprising': ['Commerce de détail', 'Services aux entreprises'],
+        'conventional': ['Administration', 'Services aux entreprises']
     }
     
-    domaine_recommande = riasec_to_domain.get(profil_dominant, 'général')
-    metiers_recommandes = metiers_database.get(domaine_recommande, [])
+    # Récupérer les métiers RTMC recommandés
+    sectors_rtmc = riasec_to_rtmc_sectors.get(profil_dominant, ['Commerce de détail'])
+    metiers_rtmc_recommandes = []
+    
+    for sector in sectors_rtmc:
+        metiers_rtmc_recommandes.extend(get_metiers_by_rtmc_sector(sector))
+    
+    # Limiter à 5 métiers les plus pertinents
+    metiers_rtmc_recommandes = metiers_rtmc_recommandes[:5]
+    
+    # Garder la compatibilité avec l'ancien système
+    domaine_recommande = {
+        'realistic': 'technique',
+        'investigative': 'informatique',
+        'artistic': 'textile',
+        'social': 'social',
+        'enterprising': 'service',
+        'conventional': 'service'
+    }.get(profil_dominant, 'service')
+    
     formations_recommandees = formations_database.get(domaine_recommande, formations_database.get('informatique', []))
     
-    # Message personnalisé basé sur l'analyse
-    message = f"Profil analysé: {profil['genre']} de {profil['age']}, niveau {profil['education']}, basé(e) à {profil['ville']}. "
+    # Message personnalisé avec référence RTMC
+    message = f"Profil analysé selon RTMC: {profil['genre']} de {profil['age']}, niveau {profil['education']}, basé(e) à {profil['ville']}. "
     message += f"Profil RIASEC dominant: {profil_dominant.title()}. "
     if profil['passion']:
-        message += f"Passionné(e) par: {profil['passion']}."
+        message += f"Passionné(e) par: {profil['passion']}. "
+    message += f"Secteurs RTMC recommandés: {', '.join(sectors_rtmc[:2])}."
     
     # Analyser les nouvelles dimensions
     stress_management = analyser_gestion_stress(responses)
@@ -606,15 +625,18 @@ def analyze_responses():
         'profil_dominant': profil_dominant,
         'style_decision': style_decision,
         'domaine': domaine_recommande,
-        'metiers': metiers_recommandes,
+        'metiers': metiers_rtmc_recommandes,  # Métiers RTMC
+        'metiers_rtmc': metiers_rtmc_recommandes,  # Référence explicite RTMC
+        'secteurs_rtmc': sectors_rtmc,
         'formations': formations_recommandees,
         'message': message,
-        'conseils': generer_conseils_personnalises(profil_dominant, profil, style_decision),
+        'conseils': generer_conseils_personnalises_rtmc(profil_dominant, profil, style_decision, sectors_rtmc),
         'stress_management': stress_management,
         'confidence_level': confidence_level,
         'motivation_profile': motivation_profile,
         'language_skills': language_skills,
-        'score_total': calculer_score_compatibilite(scores_riasec, profil_dominant)
+        'score_total': calculer_score_compatibilite(scores_riasec, profil_dominant),
+        'rtmc_reference': f"Analyse basée sur RTMC - https://rtmc.emploi.nat.tn/"
     }
     
     # Sauvegarder dans la base de données
@@ -725,6 +747,136 @@ def analyser_riasec_enrichi(responses):
         }
         if responses[18] in domain_mapping:
             scores_riasec[domain_mapping[responses[18]]] += 2
+
+
+def generer_conseils_personnalises_rtmc(profil_dominant, profil, style_decision=None, secteurs_rtmc=[]):
+    """Générer des conseils personnalisés avec référence RTMC"""
+    conseils_base = {
+        'realistic': [
+            "Selon RTMC, tu es fait(e) pour les métiers techniques et manuels",
+            "Les secteurs BTP, transport et agriculture offrent de bonnes opportunités",
+            "Formation pratique recommandée selon les standards RTMC"
+        ],
+        'investigative': [
+            "RTMC identifie un fort potentiel dans les technologies",
+            "Secteur IT et télécommunications en forte demande selon RTMC",
+            "Formations certifiantes technologiques prioritaires"
+        ],
+        'artistic': [
+            "Profil créatif valorisé dans le secteur artisanal tunisien (RTMC)",
+            "Textile et artisanat traditionnel : secteurs d'excellence selon RTMC",
+            "Formation artistique avec débouchés professionnels identifiés"
+        ],
+        'social': [
+            "RTMC confirme tes aptitudes pour les services à la personne",
+            "Secteurs social et hôtellerie en développement constant",
+            "Formation relationnelle recommandée selon RTMC"
+        ],
+        'enterprising': [
+            "Potentiel commercial confirmé par l'analyse RTMC",
+            "Commerce et services aux entreprises : secteurs porteurs",
+            "Formation business et entrepreneuriat selon RTMC"
+        ],
+        'conventional': [
+            "Aptitudes administratives valorisées selon RTMC",
+            "Secteur services aux entreprises et administration publique",
+            "Formation gestion et organisation selon standards RTMC"
+        ]
+    }
+    
+    conseils = conseils_base.get(profil_dominant, ["Continue à explorer selon RTMC"])
+    
+    # Ajouter conseil spécifique aux secteurs RTMC
+    if secteurs_rtmc:
+        conseils.append(f"Secteurs RTMC prioritaires pour toi: {', '.join(secteurs_rtmc[:2])}")
+    
+    return conseils
+
+@app.route('/api/rtmc/search', methods=['POST'])
+def search_rtmc_metiers():
+    """API pour rechercher dans la base RTMC"""
+    query = request.json.get('query', '').lower()
+    sector = request.json.get('sector', '')
+    
+    results = []
+    
+    # Recherche dans tous les métiers
+    for domaine, metiers in metiers_database.items():
+        for metier in metiers:
+            # Recherche par nom, description ou secteur
+            if (query in metier['nom'].lower() or 
+                query in metier['description'].lower() or 
+                query in metier['secteur'].lower() or
+                (sector and sector.lower() in metier['secteur'].lower())):
+                
+                results.append({
+                    'metier': metier,
+                    'domaine': domaine,
+                    'match_score': calculate_match_score(query, metier)
+                })
+    
+    # Trier par pertinence
+    results.sort(key=lambda x: x['match_score'], reverse=True)
+    
+    return jsonify({
+        'results': results[:10],  # Top 10 résultats
+        'total': len(results),
+        'query': query,
+        'rtmc_reference': "https://rtmc.emploi.nat.tn/"
+    })
+
+def calculate_match_score(query, metier):
+    """Calculer un score de pertinence pour la recherche"""
+    score = 0
+    query_words = query.split()
+    
+    for word in query_words:
+        if word in metier['nom'].lower():
+            score += 10
+        if word in metier['description'].lower():
+            score += 5
+        if word in metier['secteur'].lower():
+            score += 3
+        if word in metier['niveau'].lower():
+            score += 2
+    
+    return score
+
+@app.route('/api/rtmc/sectors')
+def get_rtmc_sectors():
+    """Récupérer tous les secteurs RTMC disponibles"""
+    sectors = set()
+    
+    for domaine, metiers in metiers_database.items():
+        for metier in metiers:
+            sectors.add(metier['secteur'])
+    
+    return jsonify({
+        'sectors': sorted(list(sectors)),
+        'total': len(sectors),
+        'rtmc_reference': "https://rtmc.emploi.nat.tn/"
+    })
+
+@app.route('/api/rtmc/metier/<rtmc_code>')
+def get_metier_by_code(rtmc_code):
+    """Récupérer un métier spécifique par son code RTMC"""
+    
+    for domaine, metiers in metiers_database.items():
+        for metier in metiers:
+            if metier.get('rtmc_code') == rtmc_code:
+                # Récupérer les formations associées
+                formations_associees = formations_database.get(domaine, [])
+                
+                return jsonify({
+                    'metier': metier,
+                    'domaine': domaine,
+                    'formations': formations_associees,
+                    'rtmc_reference': f"https://rtmc.emploi.nat.tn/ - Code: {rtmc_code}"
+                })
+    
+    return jsonify({'error': 'Métier non trouvé', 'rtmc_code': rtmc_code}), 404
+
+
     
     return scores_riasec
 
@@ -1145,10 +1297,11 @@ Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions
         })
 
 def analyze_conversation_profile(answers):
-    """Analyser le profil basé sur la conversation - Focus formations professionnelles"""
+    """Analyser le profil basé sur la conversation avec référence RTMC"""
     recommendations = ""
     formations = ""
     conseil = ""
+    rtmc_codes = []
     
     # Analyser les passions et personnalité
     passion = answers.get('passion', '').lower()
@@ -1156,40 +1309,63 @@ def analyze_conversation_profile(answers):
     matieres = answers.get('matieres', '').lower()
     
     if 'techno' in passion or 'science' in passion or 'info' in matieres:
-        recommendations = "• Technicien informatique\n• Développeur web junior\n• Assistant bureautique"
+        metiers_rtmc = get_metiers_by_rtmc_sector("Technologies de l'information")
+        recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
+        rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Centres ANETI - Formation informatique (3-6 mois)\n• Gomycode - Développement web (6 mois)\n• Formation bureautique (3 mois)"
-        conseil = "Tech tal7a9 barcha ! Formations 9sira bech tla9i khdma b sur3a."
+        conseil = "Tech tal7a9 barcha selon RTMC ! Formations 9sira bech tla9i khdma b sur3a."
     
     elif 'art' in passion or 'créativ' in personnalite or 'arts' in matieres or 'manuel' in personnalite:
-        recommendations = "• Couturier/Couturière\n• Coiffeur/Coiffeuse\n• Artisan créatif"
+        metiers_rtmc = get_metiers_by_rtmc_sector("Artisanat traditionnel") + get_metiers_by_rtmc_sector("Services à la personne")
+        recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
+        rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Formation Couture (1-2 ans)\n• CAP Coiffure (1-2 ans)\n• Centres artisanaux"
-        conseil = "Ydayk créatives houma atout ! Artisanat fi Tounes fih foras behin."
+        conseil = "Ydayk créatives houma atout selon RTMC ! Artisanat fi Tounes fih foras behin."
     
     elif 'gens' in passion or 'social' in personnalite or 'nas' in passion:
-        recommendations = "• Vendeur/Vendeuse\n• Serveur/Serveuse\n• Agent d'accueil"
+        metiers_rtmc = get_metiers_by_rtmc_sector("Commerce de détail") + get_metiers_by_rtmc_sector("Hôtellerie-restauration")
+        recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
+        rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Formation Vente (3-6 mois)\n• Formation Service client\n• ANETI - Relations clientèle"
-        conseil = "Na7iytek social parfait lil métiers service ! Secteur illi tal9a fih khdma."
+        conseil = "Na7iytek social parfait lil métiers service selon RTMC ! Secteur illi tal9a fih khdma."
     
     elif 'sport' in passion or '7araka' in passion:
-        recommendations = "• Coach sportif privé\n• Vendeur articles sport\n• Agent sécurité"
+        metiers_rtmc = get_metiers_by_rtmc_sector("Sécurité privée") + get_metiers_by_rtmc_sector("Commerce de détail")
+        recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
+        rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Formation coaching (6 mois)\n• Formation vente spécialisée\n• Formation agent sécurité (1-3 mois)"
-        conseil = "Ta9tek sportive t9eder t7ellek bibben ! Ibda b formation 9sira."
+        conseil = "Ta9tek sportive t9eder t7ellek bibben selon RTMC ! Ibda b formation 9sira."
     
     elif 'techno' in passion or 'manuel' in personnalite or 'ydayya' in passion:
-        recommendations = "• Électricien\n• Plombier\n• Mécanicien auto"
+        metiers_rtmc = get_metiers_by_rtmc_sector("Bâtiment et travaux publics") + get_metiers_by_rtmc_sector("Transport et maintenance")
+        recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
+        rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Formation Électricité (1-2 ans)\n• Formation Plomberie (6 mois-1 an)\n• CNFCPP - Mécanique (1-2 ans)"
-        conseil = "Métiers techniques matloubiin barcha ! Bech tkoun 3andek khdma garantie ba3ed formation."
+        conseil = "Métiers techniques matloubiin barcha selon RTMC ! Bech tkoun 3andek khdma garantie ba3ed formation."
     
     else:
-        recommendations = "• Agent de sécurité\n• Vendeur\n• Chauffeur professionnel"
+        metiers_rtmc = get_metiers_by_rtmc_sector("Sécurité privée") + get_metiers_by_rtmc_sector("Commerce de détail")
+        recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
+        rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Formation sécurité (1-3 mois)\n• Formation vente (3-6 mois)\n• Permis transport (1 mois)"
-        conseil = "Bech nla9iw m3a ba3edhna ! Ibda b formation 9sira bech tjarreb illi yo3jbek."
+        conseil = "Bech nla9iw m3a ba3edhna selon RTMC ! Ibda b formation 9sira bech tjarreb illi yo3jbek."
     
     return {
         'recommendations': recommendations,
         'formations': formations,
-        'conseil': conseil
+        'conseil': conseil,
+        'rtmc_codes': rtmc_codes,
+        'rtmc_reference': f"Référence RTMC: https://rtmc.emploi.nat.tn/ - Codes: {', '.join(rtmc_codes)}"
     }
+
+def format_rtmc_recommendations(metiers_list):
+    """Formater les recommandations avec codes RTMC"""
+    formatted = ""
+    for metier in metiers_list:
+        formatted += f"• {metier['nom']} (Code RTMC: {metier['rtmc_code']})\n"
+        formatted += f"  Secteur: {metier['secteur']}\n"
+        formatted += f"  Niveau: {metier['niveau']}\n\n"
+    return formatted
 
 @app.route('/profile')
 def profile():
