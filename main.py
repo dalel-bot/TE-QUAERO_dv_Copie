@@ -1518,10 +1518,195 @@ def generer_conseils_personnalises(profil_dominant, profil, style_decision=None)
 # Session storage pour les conversations
 user_sessions = {}
 
+@app.route('/api/profile/analyze/<session_id>')
+def get_detailed_profile(session_id):
+    """Récupérer le profil détaillé pour l'analyse approfondie"""
+    profile_data = get_candidate_history(session_id)
+    if profile_data:
+        # Enrichir avec des analyses supplémentaires
+        enriched_profile = enrich_profile_for_chatbot(profile_data)
+        return jsonify({
+            'success': True, 
+            'profile': enriched_profile,
+            'rtmc_reference': 'https://rtmc.emploi.nat.tn/',
+            'analysis_date': datetime.now().isoformat()
+        })
+    else:
+        return jsonify({'success': False, 'message': 'Profil non trouvé'})
+
+def enrich_profile_for_chatbot(profile_data):
+    """Enrichir le profil avec des analyses supplémentaires pour le chatbot"""
+    enriched = profile_data.copy()
+    
+    # Ajouter des conseils contextuels
+    if enriched.get('riasec_scores'):
+        dominant_type = max(enriched['riasec_scores'].items(), key=lambda x: x[1])[0]
+        enriched['dominant_analysis'] = generate_dominant_analysis(dominant_type)
+    
+    # Ajouter des recommandations de formations spécifiques
+    if enriched.get('recommendations'):
+        enriched['formation_paths'] = generate_formation_paths(enriched['recommendations'])
+    
+    # Ajouter une évaluation de progression
+    enriched['progression_evaluation'] = evaluate_progression_potential(enriched)
+    
+    return enriched
+
+def generate_dominant_analysis(dominant_type):
+    """Générer une analyse détaillée du type RIASEC dominant"""
+    analyses = {
+        'realistic': {
+            'description': 'Profil technique et pratique',
+            'forces': ['Habileté manuelle', 'Résolution de problèmes concrets', 'Travail indépendant'],
+            'secteurs_cles': ['BTP', 'Maintenance', 'Agriculture'],
+            'conseils': ['Formations pratiques prioritaires', 'Stages en entreprise recommandés']
+        },
+        'investigative': {
+            'description': 'Profil analytique et scientifique', 
+            'forces': ['Analyse logique', 'Résolution de problèmes complexes', 'Recherche'],
+            'secteurs_cles': ['IT', 'Sciences', 'R&D'],
+            'conseils': ['Formations techniques avancées', 'Certifications spécialisées']
+        },
+        'artistic': {
+            'description': 'Profil créatif et innovant',
+            'forces': ['Créativité', 'Expression artistique', 'Innovation'],
+            'secteurs_cles': ['Design', 'Artisanat', 'Communication'],
+            'conseils': ['Portfolio créatif', 'Formations artistiques']
+        },
+        'social': {
+            'description': 'Profil relationnel et altruiste',
+            'forces': ['Communication', 'Empathie', 'Aide aux autres'],
+            'secteurs_cles': ['Services à la personne', 'Santé', 'Éducation'],
+            'conseils': ['Formations relationnelles', 'Expériences bénévoles']
+        },
+        'enterprising': {
+            'description': 'Profil leader et commercial',
+            'forces': ['Leadership', 'Persuasion', 'Gestion'],
+            'secteurs_cles': ['Commerce', 'Management', 'Entrepreneuriat'],
+            'conseils': ['Formations business', 'Expériences de vente']
+        },
+        'conventional': {
+            'description': 'Profil organisé et méthodique',
+            'forces': ['Organisation', 'Précision', 'Gestion administrative'],
+            'secteurs_cles': ['Administration', 'Comptabilité', 'Logistique'],
+            'conseils': ['Formations bureautiques', 'Certifications administratives']
+        }
+    }
+    return analyses.get(dominant_type, {'description': 'Profil mixte'})
+
+def generate_formation_paths(recommendations):
+    """Générer des parcours de formation basés sur les recommandations"""
+    paths = []
+    for metier in recommendations[:3]:
+        sector = metier.get('secteur', '')
+        niveau = metier.get('niveau', '')
+        
+        path = {
+            'metier': metier['nom'],
+            'duree_formation': extract_duration_from_level(niveau),
+            'prerequisites': extract_prerequisites(niveau),
+            'centres_formation': get_formation_centers_by_sector(sector),
+            'cout_estime': estimate_formation_cost(niveau),
+            'debouches': f"Secteur {sector} - Demande: Forte"
+        }
+        paths.append(path)
+    
+    return paths
+
+def extract_duration_from_level(niveau):
+    """Extraire la durée de formation du niveau"""
+    if 'courte' in niveau.lower() or '3 mois' in niveau.lower():
+        return '3-6 mois'
+    elif 'cap' in niveau.lower() or 'btp' in niveau.lower():
+        return '1-2 ans'
+    elif 'bts' in niveau.lower():
+        return '2 ans'
+    elif 'licence' in niveau.lower():
+        return '3 ans'
+    else:
+        return '6 mois - 2 ans'
+
+def extract_prerequisites(niveau):
+    """Extraire les prérequis du niveau"""
+    if 'aucun' in niveau.lower():
+        return 'Aucun diplôme requis'
+    elif 'formation de base' in niveau.lower():
+        return 'Niveau primaire'
+    elif 'cap' in niveau.lower():
+        return 'Niveau collège'
+    elif 'bts' in niveau.lower():
+        return 'Baccalauréat'
+    else:
+        return 'À définir selon le centre'
+
+def get_formation_centers_by_sector(sector):
+    """Obtenir les centres de formation par secteur"""
+    centers_map = {
+        'Technologies de l\'information': ['ANETI', 'Gomycode', 'Centres privés IT'],
+        'Artisanat traditionnel': ['Centres artisanaux régionaux', 'OTD'],
+        'Bâtiment et travaux publics': ['CNFCPP', 'Centres sectoriels BTP'],
+        'Services à la personne': ['ANETI', 'Centres régionaux'],
+        'Commerce de détail': ['ANETI', 'Centres de formation commerciale'],
+        'Hôtellerie-restauration': ['Centres spécialisés tourisme', 'ONTT']
+    }
+    return centers_map.get(sector, ['Centres régionaux', 'ANETI'])
+
+def estimate_formation_cost(niveau):
+    """Estimer le coût de formation"""
+    if 'courte' in niveau.lower():
+        return 'Gratuit (ANETI) - 500 DT (privé)'
+    elif 'cap' in niveau.lower():
+        return 'Gratuit (public) - 1000-2000 DT (privé)'
+    elif 'bts' in niveau.lower():
+        return '500-1500 DT (public) - 3000-5000 DT (privé)'
+    else:
+        return 'Variable selon le centre'
+
+def evaluate_progression_potential(profile):
+    """Évaluer le potentiel de progression"""
+    score = 0
+    recommendations = []
+    
+    # Évaluer selon les scores RIASEC
+    if profile.get('riasec_scores'):
+        max_score = max(profile['riasec_scores'].values())
+        if max_score >= 4:
+            score += 25
+            recommendations.append('Profil RIASEC bien défini')
+    
+    # Évaluer selon le profil PNL
+    if profile.get('score_pnl_riasec', 0) >= 70:
+        score += 25
+        recommendations.append('Excellente compatibilité PNL-RIASEC')
+    elif profile.get('score_pnl_riasec', 0) >= 50:
+        score += 15
+        recommendations.append('Bonne compatibilité PNL-RIASEC')
+    
+    # Évaluer les compétences linguistiques
+    if profile.get('language_skills'):
+        good_languages = sum(1 for level in profile['language_skills'].values() if level in ['Bon', 'Excellent'])
+        score += min(25, good_languages * 8)
+        if good_languages >= 2:
+            recommendations.append('Bonnes compétences linguistiques')
+    
+    # Évaluer la confiance
+    if profile.get('confidence_level') in ['Très confiant', 'Confiant']:
+        score += 25
+        recommendations.append('Bon niveau de confiance en soi')
+    
+    return {
+        'score_total': min(100, score),
+        'niveau': 'Excellent' if score >= 80 else 'Bon' if score >= 60 else 'Moyen' if score >= 40 else 'À développer',
+        'recommandations': recommendations
+    }
+
 @app.route('/api/chat', methods=['POST'])
-def chat_bot():
     message = request.json.get('message', '').lower()
     session_id = request.json.get('session_id', 'default')
+    
+    # Vérifier si un profil est disponible pour cette session
+    profile_data = get_candidate_history(session_id)
+    has_profile = profile_data is not None
     
     # Initialiser la session si elle n'existe pas
     if session_id not in user_sessions:
@@ -1797,17 +1982,148 @@ Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions
                 ]
             })
     
+    # Gestion des questions sur le profil existant
+    elif has_profile and any(keyword in message for keyword in ['profil', 'mon test', 'mes résultats', 'riasec', 'pnl']):
+        if 'explique' in message or 'profil' in message:
+            dominant = max(profile_data['riasec_scores'].items(), key=lambda x: x[1])[0] if profile_data.get('riasec_scores') else 'Non défini'
+            pnl_score = profile_data.get('score_pnl_riasec', 'Non calculé')
+            
+            return jsonify({
+                'response': f'''🎯 **Ton Profil Complet TE QUAERO:**
+
+📊 **RIASEC Dominant:** {dominant.title()}
+🧠 **Score PNL-RIASEC:** {pnl_score}%
+⭐ **Métiers RTMC recommandés:** {len(profile_data.get('recommendations', []))} métiers identifiés
+
+🎓 **Canal d'apprentissage PNL:** {profile_data.get('profil_pnl', {}).get('canal_sensoriel', 'Non évalué')}
+
+Tu veux que je détaille un aspect spécifique ?''',
+                'quick_replies': [
+                    'Mes points forts',
+                    'Mes métiers RTMC',
+                    'Comment m\'améliorer',
+                    'Plan de formation'
+                ]
+            })
+        
+        elif 'points forts' in message or 'forces' in message:
+            if profile_data.get('riasec_scores'):
+                dominant = max(profile_data['riasec_scores'].items(), key=lambda x: x[1])[0]
+                analysis = generate_dominant_analysis(dominant)
+                
+                return jsonify({
+                    'response': f'''💪 **Tes Points Forts selon TE QUAERO:**
+
+🎯 **Profil:** {analysis['description']}
+
+⭐ **Tes forces principales:**
+{chr(10).join(f"• {force}" for force in analysis['forces'])}
+
+🚀 **Secteurs qui te correspondent:**
+{chr(10).join(f"• {secteur}" for secteur in analysis['secteurs_cles'])}
+
+Ces atouts font de toi un(e) candidat(e) idéal(e) pour ces domaines !''',
+                    'quick_replies': [
+                        'Comment les développer ?',
+                        'Formations recommandées',
+                        'Métiers spécifiques',
+                        'Conseils pratiques'
+                    ]
+                })
+        
+        elif 'métiers' in message or 'rtmc' in message:
+            metiers = profile_data.get('recommendations', [])[:3]
+            if metiers:
+                metiers_text = '\n'.join([f"• **{m['nom']}** ({m.get('rtmc_code', 'N/A')})\n  {m['description']}\n  Niveau: {m['niveau']}" for m in metiers])
+                
+                return jsonify({
+                    'response': f'''🏢 **Tes Métiers RTMC Recommandés:**
+
+{metiers_text}
+
+🌐 **Référence:** rtmc.emploi.nat.tn
+Ces métiers correspondent parfaitement à ton profil analysé !''',
+                    'quick_replies': [
+                        'Formations pour ces métiers',
+                        'Salaires et débouchés',
+                        'Comment postuler',
+                        'Autres métiers similaires'
+                    ]
+                })
+        
+        elif 'améliorer' in message or 'développer' in message:
+            compatibilite = profile_data.get('compatibilite_pnl_riasec', {})
+            recommandations = compatibilite.get('recommandations', [])
+            
+            if recommandations:
+                recommandations_text = '\n'.join(f"• {rec}" for rec in recommandations[:3])
+                return jsonify({
+                    'response': f'''🔧 **Plan d'Amélioration Personnalisé:**
+
+📈 **Score actuel:** {profile_data.get('score_pnl_riasec', 'N/A')}%
+
+🎯 **Recommandations prioritaires:**
+{recommandations_text}
+
+💡 En travaillant ces points, tu optimiseras ton potentiel professionnel !''',
+                    'quick_replies': [
+                        'Exercices pratiques',
+                        'Formations spécifiques',
+                        'Coaching personnel',
+                        'Suivi progression'
+                    ]
+                })
+        
+        elif 'formation' in message or 'plan' in message:
+            if profile_data.get('plan_developpement_pnl'):
+                plan = profile_data['plan_developpement_pnl']
+                strategies = plan.get('strategies_apprentissage', [])[:2]
+                conseils = plan.get('conseil_carriere', [])[:2]
+                
+                return jsonify({
+                    'response': f'''📚 **Ton Plan de Formation PNL Personnalisé:**
+
+🎓 **Stratégies d'apprentissage optimales:**
+{chr(10).join(f"• {s}" for s in strategies)}
+
+💼 **Conseils carrière:**
+{chr(10).join(f"• {c}" for c in conseils)}
+
+Ce plan est calibré selon ton profil PNL unique !''',
+                    'quick_replies': [
+                        'Centres de formation',
+                        'Durées et coûts',
+                        'Financement possible',
+                        'Commencer maintenant'
+                    ]
+                })
+    
     # Cas par défaut
     else:
-        return jsonify({
-            'response': 'Ahla ! 😊 Ana TE QUAERO, sahbek fi orientation. T7eb nhkiw bech nla9iw métier mte3ek ideal ?',
-            'quick_replies': [
-                'Yalla bina !',
-                'Hetha illi yo3jebni',
-                'Aamla mech !',
-                'Kifeh ya3mel ?'
-            ]
-        })
+        if has_profile:
+            return jsonify({
+                'response': '''👋 Salut ! Je vois que tu as déjà passé le test TE QUAERO ! 
+
+🎯 Je connais ton profil complet (RIASEC + PNL) et je peux te donner des conseils ultra-personnalisés.
+
+Qu'est-ce qui t'intéresse le plus ?''',
+                'quick_replies': [
+                    'Explique-moi mon profil',
+                    'Mes métiers recommandés',
+                    'Plan de formation',
+                    'Comment m\'améliorer'
+                ]
+            })
+        else:
+            return jsonify({
+                'response': 'Ahla ! 😊 Ana TE QUAERO, sahbek fi orientation. T7eb nhkiw bech nla9iw métier mte3ek ideal ?',
+                'quick_replies': [
+                    'Yalla bina !',
+                    'Hetha illi yo3jebni',
+                    'Aamla mech !',
+                    'Kifeh ya3mel ?'
+                ]
+            })
 
 def analyze_conversation_profile(answers):
     """Analyser le profil basé sur la conversation avec référence RTMC"""

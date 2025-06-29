@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Mon Profil - Portail Orientation{% endblock %}
@@ -47,14 +46,29 @@
                             </div>
                         </form>
                     </div>
-                    
+
                     <hr>
-                    
+
                     <div id="profileData" style="display: none;">
                         <h6>Résultats de votre test :</h6>
                         <div id="profileContent"></div>
+
+                        <div class="mt-4">
+                            <h6><i class="fas fa-brain"></i> Profil PNL détaillé :</h6>
+                            <div id="pnlProfileData"></div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6><i class="fas fa-chart-line"></i> Score de compatibilité :</h6>
+                            <div id="compatibilityScore"></div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6><i class="fas fa-lightbulb"></i> Plan de développement personnalisé :</h6>
+                            <div id="developmentPlan"></div>
+                        </div>
                     </div>
-                    
+
                     <div class="text-center mt-3">
                         <a href="/questionnaire" class="btn btn-primary">
                             <i class="fas fa-redo"></i> Refaire le test
@@ -62,6 +76,12 @@
                         <a href="/chat" class="btn btn-warning ms-2">
                             <i class="fas fa-comments"></i> Discuter de mes résultats
                         </a>
+                        <button type="button" class="btn btn-success ms-2" onclick="syncWithChatbot()">
+                            <i class="fas fa-sync"></i> Synchroniser avec le Chatbot
+                        </button>
+                        <button type="button" class="btn btn-info ms-2" onclick="exportProfile()">
+                            <i class="fas fa-file-export"></i> Exporter le Profil
+                        </button>
                     </div>
                 </div>
             </div>
@@ -80,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
         localStorage.setItem('sessionId', sessionId);
     }
     document.getElementById('sessionIdInput').value = sessionId;
-    
+
     // Charger les infos si elles existent
     const savedInfo = localStorage.getItem('candidateInfo');
     if (savedInfo) {
@@ -98,10 +118,10 @@ function saveProfile() {
         email: document.getElementById('candidateEmail').value,
         phone: document.getElementById('candidatePhone').value
     };
-    
+
     // Sauvegarder localement
     localStorage.setItem('candidateInfo', JSON.stringify(candidateInfo));
-    
+
     // Sauvegarder sur le serveur
     fetch('/api/profile/update', {
         method: 'POST',
@@ -129,18 +149,21 @@ function saveProfile() {
 
 function loadProfile() {
     const sessionId = document.getElementById('sessionIdInput').value;
-    
+
     fetch(`/api/profile/${sessionId}`)
     .then(response => response.json())
     .then(data => {
         if (data.success && data.profile) {
             displayProfileData(data.profile);
             document.getElementById('profileData').style.display = 'block';
-            
+
             // Remplir les champs avec les infos du profil
             if (data.profile.name) document.getElementById('candidateName').value = data.profile.name;
             if (data.profile.email) document.getElementById('candidateEmail').value = data.profile.email;
             if (data.profile.phone) document.getElementById('candidatePhone').value = data.profile.phone;
+
+            // Sauvegarder le profil courant
+            localStorage.setItem('currentProfile', JSON.stringify(data.profile));
         } else {
             alert('❌ Aucun profil trouvé pour cette session. Veuillez d\'abord passer le test d\'orientation.');
         }
@@ -153,7 +176,11 @@ function loadProfile() {
 
 function displayProfileData(profile) {
     const container = document.getElementById('profileContent');
-    
+    const pnlContainer = document.getElementById('pnlProfileData');
+    const compatibilityContainer = document.getElementById('compatibilityScore');
+    const developmentContainer = document.getElementById('developmentPlan');
+
+
     let html = `
         <div class="alert alert-success">
             <h6><i class="fas fa-user-check"></i> Profil trouvé !</h6>
@@ -161,11 +188,11 @@ function displayProfileData(profile) {
             <p><strong>Dernière mise à jour :</strong> ${new Date(profile.updated_at).toLocaleDateString('fr-FR')}</p>
         </div>
     `;
-    
+
     if (profile.riasec_scores) {
         html += '<h6><i class="fas fa-chart-bar"></i> Vos scores RIASEC :</h6>';
         html += '<div class="row mb-3">';
-        
+
         const riasecLabels = {
             'realistic': 'Réaliste (Technique)',
             'investigative': 'Investigateur (Scientifique)',
@@ -174,7 +201,7 @@ function displayProfileData(profile) {
             'enterprising': 'Entreprenant (Leadership)',
             'conventional': 'Conventionnel (Organisation)'
         };
-        
+
         Object.entries(profile.riasec_scores).forEach(([key, value]) => {
             const percentage = Math.min(100, (value / Math.max(...Object.values(profile.riasec_scores))) * 100);
             html += `
@@ -188,7 +215,7 @@ function displayProfileData(profile) {
         });
         html += '</div>';
     }
-    
+
     if (profile.recommendations && profile.recommendations.length > 0) {
         html += '<h6><i class="fas fa-briefcase"></i> Métiers recommandés :</h6>';
         html += '<div class="row">';
@@ -207,8 +234,83 @@ function displayProfileData(profile) {
         });
         html += '</div>';
     }
-    
+
     container.innerHTML = html;
+
+    // Afficher le profil PNL détaillé
+    if (profile.profil_pnl) {
+        pnlContainer.innerHTML = `
+            <p><strong>Type PNL :</strong> ${profile.profil_pnl.dominant_type}</p>
+            <p><strong>Description :</strong> ${profile.profil_pnl.description}</p>
+        `;
+    } else {
+        pnlContainer.innerHTML = '<p>Aucune donnée PNL disponible.</p>';
+    }
+
+    // Afficher le score de compatibilité (PNL + RIASEC)
+    if (profile.score_pnl_riasec) {
+        compatibilityContainer.innerHTML = `<p><strong>Score :</strong> ${profile.score_pnl_riasec}%</p>`;
+    } else {
+        compatibilityContainer.innerHTML = '<p>Score de compatibilité non disponible.</p>';
+    }
+
+    // Afficher le plan de développement personnalisé
+    if (profile.plan_developpement) {
+        developmentContainer.innerHTML = `<p>${profile.plan_developpement}</p>`;
+    } else {
+        developmentContainer.innerHTML = '<p>Plan de développement non disponible.</p>';
+    }
+}
+
+function syncWithChatbot() {
+    const profile = localStorage.getItem('currentProfile');
+    if (!profile) {
+        alert('❌ Aucun profil à synchroniser. Veuillez d\'abord charger votre profil.');
+        return;
+    }
+
+    // Sauvegarder les données pour le chatbot
+    localStorage.setItem('chatbotProfile', profile);
+    localStorage.setItem('profileSynced', 'true');
+
+    alert('✅ Profil synchronisé avec le chatbot ! Vous pouvez maintenant discuter de vos résultats détaillés.');
+
+    // Rediriger vers le chat
+    window.location.href = '/chat';
+}
+
+function exportProfile() {
+    const profile = JSON.parse(localStorage.getItem('currentProfile') || '{}');
+    if (!profile.session_id) {
+        alert('❌ Aucun profil à exporter.');
+        return;
+    }
+
+    // Créer un rapport de profil détaillé
+    const reportData = {
+        candidat: {
+            nom: profile.name || 'Non spécifié',
+            email: profile.email || 'Non spécifié',
+            session: profile.session_id,
+            date: new Date().toLocaleDateString('fr-FR')
+        },
+        riasec: profile.riasec_scores,
+        pnl: profile.profil_pnl,
+        compatibilite: profile.score_pnl_riasec,
+        metiers: profile.recommendations,
+        methodologie: profile.methodologie || 'RIASEC + PNL + RTMC'
+    };
+
+    // Télécharger en JSON (peut être converti en PDF côté serveur)
+    const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `profil_orientation_${profile.session_id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    alert('📄 Profil exporté ! Le fichier peut être utilisé pour générer un rapport PDF.');
 }
 </script>
 {% endblock %}

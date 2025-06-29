@@ -58,8 +58,41 @@
 
 {% block scripts %}
 <script>
-// Générer un ID de session unique
-const sessionId = 'session_' + Math.random().toString(36).substr(2, 9);
+// Utiliser l'ID de session existant ou en générer un nouveau
+let sessionId = localStorage.getItem('sessionId');
+if (!sessionId) {
+    sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    localStorage.setItem('sessionId', sessionId);
+}
+
+// Vérifier si un profil est synchronisé
+const profileSynced = localStorage.getItem('profileSynced') === 'true';
+const chatbotProfile = localStorage.getItem('chatbotProfile');
+
+// Afficher un message de bienvenue personnalisé si le profil est synchronisé
+document.addEventListener('DOMContentLoaded', function() {
+    if (profileSynced && chatbotProfile) {
+        const profile = JSON.parse(chatbotProfile);
+        const chatContainer = document.getElementById('chatContainer');
+        
+        addMessage(chatContainer, `🎯 Profil synchronisé détecté ! 
+        
+Je connais maintenant ton profil RIASEC et PNL complet. Je peux t'aider avec des conseils personnalisés basés sur:
+        
+• Ton profil dominant: ${profile.profil_dominant || 'Non défini'}
+• Ton score de compatibilité: ${profile.score_pnl_riasec || 'Non calculé'}%
+• Tes métiers recommandés selon RTMC
+
+Pose-moi tes questions sur ton orientation !`, 'bot');
+        
+        showQuickReplies([
+            'Explique-moi mon profil',
+            'Quels sont mes points forts ?',
+            'Comment améliorer ma compatibilité ?',
+            'Parle-moi des métiers RTMC'
+        ]);
+    }
+});
 
 function handleKeyPress(event) {
     if (event.key === 'Enter') {
