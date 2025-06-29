@@ -52,17 +52,17 @@
                     <div id="profileData" style="display: none;">
                         <h6>Résultats de votre test :</h6>
                         <div id="profileContent"></div>
-                        
+
                         <div class="mt-4">
                             <h6><i class="fas fa-brain"></i> Profil PNL :</h6>
                             <div id="pnlProfileData"></div>
                         </div>
-                        
+
                         <div class="mt-4">
                             <h6><i class="fas fa-chart-line"></i> Score de compatibilité :</h6>
                             <div id="compatibilityScore"></div>
                         </div>
-                        
+
                         <div class="mt-4">
                             <h6><i class="fas fa-road"></i> Plan de développement :</h6>
                             <div id="developmentPlan"></div>
@@ -164,7 +164,7 @@ function saveProfile() {
 
 function loadProfile() {
     const sessionId = document.getElementById('sessionIdInput').value;
-    
+
     if (!sessionId) {
         alert('❌ Veuillez entrer un ID de session');
         return;
@@ -200,7 +200,7 @@ function displayProfileData(profile) {
     const pnlContainer = document.getElementById('pnlProfileData');
     const compatibilityContainer = document.getElementById('compatibilityScore');
     const developmentContainer = document.getElementById('developmentPlan');
-    
+
     let html = `
         <div class="alert alert-info">
             <strong>Session ID:</strong> ${profile.session_id}<br>
@@ -289,7 +289,7 @@ function displayProfileData(profile) {
     if (profile.plan_developpement_pnl) {
         let planHtml = '<h6>Plan de développement personnalisé :</h6>';
         const plan = profile.plan_developpement_pnl;
-        
+
         if (plan.strategies_apprentissage && plan.strategies_apprentissage.length > 0) {
             planHtml += '<h6>Stratégies d\'apprentissage :</h6><ul>';
             plan.strategies_apprentissage.forEach(strategy => {
@@ -297,7 +297,7 @@ function displayProfileData(profile) {
             });
             planHtml += '</ul>';
         }
-        
+
         if (plan.conseil_carriere && plan.conseil_carriere.length > 0) {
             planHtml += '<h6>Conseils carrière :</h6><ul>';
             plan.conseil_carriere.forEach(conseil => {
@@ -305,7 +305,7 @@ function displayProfileData(profile) {
             });
             planHtml += '</ul>';
         }
-        
+
         developmentContainer.innerHTML = planHtml;
     } else {
         developmentContainer.innerHTML = '<p>Plan de développement non disponible.</p>';
