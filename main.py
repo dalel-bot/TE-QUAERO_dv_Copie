@@ -1701,7 +1701,7 @@ def evaluate_progression_potential(profile):
     }
 
 @app.route('/api/chat', methods=['POST'])
-def chat():
+def api_chat():
     message = request.json.get('message', '').lower()
     session_id = request.json.get('session_id', 'default')
     
