@@ -3,6 +3,8 @@ from flask import Flask, render_template, request, jsonify
 import json
 import random
 import uuid
+import sqlite3
+from datetime import datetime
 from database import save_candidate_response, get_candidate_history, update_statistics
 
 app = Flask(__name__)
