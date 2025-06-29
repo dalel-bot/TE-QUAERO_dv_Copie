@@ -52,6 +52,21 @@
                     <div id="profileData" style="display: none;">
                         <h6>Résultats de votre test :</h6>
                         <div id="profileContent"></div>
+                        
+                        <div class="mt-4">
+                            <h6><i class="fas fa-brain"></i> Profil PNL :</h6>
+                            <div id="pnlProfileData"></div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h6><i class="fas fa-chart-line"></i> Score de compatibilité :</h6>
+                            <div id="compatibilityScore"></div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h6><i class="fas fa-road"></i> Plan de développement :</h6>
+                            <div id="developmentPlan"></div>
+                        </div>iv>
 
                         <div class="mt-4">
                             <h6><i class="fas fa-brain"></i> Profil PNL détaillé :</h6>
@@ -149,6 +164,11 @@ function saveProfile() {
 
 function loadProfile() {
     const sessionId = document.getElementById('sessionIdInput').value;
+    
+    if (!sessionId) {
+        alert('❌ Veuillez entrer un ID de session');
+        return;
+    }
 
     fetch(`/api/profile/${sessionId}`)
     .then(response => response.json())
@@ -164,6 +184,7 @@ function loadProfile() {
 
             // Sauvegarder le profil courant
             localStorage.setItem('currentProfile', JSON.stringify(data.profile));
+            alert('✅ Profil chargé avec succès !');
         } else {
             alert('❌ Aucun profil trouvé pour cette session. Veuillez d\'abord passer le test d\'orientation.');
         }
@@ -179,6 +200,116 @@ function displayProfileData(profile) {
     const pnlContainer = document.getElementById('pnlProfileData');
     const compatibilityContainer = document.getElementById('compatibilityScore');
     const developmentContainer = document.getElementById('developmentPlan');
+    
+    let html = `
+        <div class="alert alert-info">
+            <strong>Session ID:</strong> ${profile.session_id}<br>
+            <strong>Date:</strong> ${new Date(profile.created_at).toLocaleDateString('fr-FR')}<br>
+            <strong>Méthodologie:</strong> ${profile.methodologie || 'RIASEC + PNL + RTMC'}
+        </div>
+    `;
+
+    // Afficher les scores RIASEC
+    if (profile.riasec_scores) {
+        html += '<h6><i class="fas fa-chart-bar"></i> Scores RIASEC :</h6>';
+        html += '<div class="row">';
+        Object.entries(profile.riasec_scores).forEach(([key, value]) => {
+            const percentage = Math.round((value / 10) * 100);
+            html += `
+                <div class="col-md-6 mb-2">
+                    <strong>${key.charAt(0).toUpperCase() + key.slice(1)} :</strong>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar bg-success" style="width: ${percentage}%">${value}</div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+    }
+
+    // Afficher les métiers recommandés
+    if (profile.recommendations && profile.recommendations.length > 0) {
+        html += '<h6><i class="fas fa-briefcase"></i> Métiers recommandés :</h6>';
+        html += '<div class="row">';
+        profile.recommendations.slice(0, 4).forEach(metier => {
+            html += `
+                <div class="col-md-6 mb-2">
+                    <div class="card border-success">
+                        <div class="card-body p-2">
+                            <h6 class="card-title small text-success">${metier.nom}</h6>
+                            <p class="card-text small">${metier.description}</p>
+                            <span class="badge bg-success small">${metier.niveau}</span>
+                            ${metier.rtmc_code ? `<span class="badge bg-info small ms-1">RTMC: ${metier.rtmc_code}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+    }
+
+    container.innerHTML = html;
+
+    // Afficher le profil PNL détaillé
+    if (profile.profil_pnl) {
+        let pnlHtml = '<h6>Profil PNL détaillé :</h6>';
+        pnlHtml += '<div class="row">';
+        Object.entries(profile.profil_pnl).forEach(([key, value]) => {
+            if (value !== 'Non évalué') {
+                pnlHtml += `
+                    <div class="col-md-6 mb-2">
+                        <strong>${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} :</strong> ${value}
+                    </div>
+                `;
+            }
+        });
+        pnlHtml += '</div>';
+        pnlContainer.innerHTML = pnlHtml;
+    } else {
+        pnlContainer.innerHTML = '<p>Aucune donnée PNL disponible.</p>';
+    }
+
+    // Afficher le score de compatibilité
+    if (profile.score_pnl_riasec) {
+        const score = profile.score_pnl_riasec;
+        const scoreClass = score >= 80 ? 'success' : score >= 60 ? 'warning' : 'danger';
+        compatibilityContainer.innerHTML = `
+            <div class="alert alert-${scoreClass}">
+                <strong>Score de compatibilité PNL-RIASEC :</strong> ${score}%
+                <div class="progress mt-2">
+                    <div class="progress-bar bg-${scoreClass}" style="width: ${score}%"></div>
+                </div>
+            </div>
+        `;
+    } else {
+        compatibilityContainer.innerHTML = '<p>Score de compatibilité non disponible.</p>';
+    }
+
+    // Afficher le plan de développement
+    if (profile.plan_developpement_pnl) {
+        let planHtml = '<h6>Plan de développement personnalisé :</h6>';
+        const plan = profile.plan_developpement_pnl;
+        
+        if (plan.strategies_apprentissage && plan.strategies_apprentissage.length > 0) {
+            planHtml += '<h6>Stratégies d\'apprentissage :</h6><ul>';
+            plan.strategies_apprentissage.forEach(strategy => {
+                planHtml += `<li>${strategy}</li>`;
+            });
+            planHtml += '</ul>';
+        }
+        
+        if (plan.conseil_carriere && plan.conseil_carriere.length > 0) {
+            planHtml += '<h6>Conseils carrière :</h6><ul>';
+            plan.conseil_carriere.forEach(conseil => {
+                planHtml += `<li>${conseil}</li>`;
+            });
+            planHtml += '</ul>';
+        }
+        
+        developmentContainer.innerHTML = planHtml;
+    } else {
+        developmentContainer.innerHTML = '<p>Plan de développement non disponible.</p>';
+    }
 
 
     let html = `
@@ -282,35 +413,56 @@ function syncWithChatbot() {
 function exportProfile() {
     const profile = JSON.parse(localStorage.getItem('currentProfile') || '{}');
     if (!profile.session_id) {
-        alert('❌ Aucun profil à exporter.');
+        alert('❌ Aucun profil à exporter. Veuillez d\'abord charger un profil.');
         return;
     }
 
     // Créer un rapport de profil détaillé
     const reportData = {
-        candidat: {
-            nom: profile.name || 'Non spécifié',
-            email: profile.email || 'Non spécifié',
-            session: profile.session_id,
-            date: new Date().toLocaleDateString('fr-FR')
-        },
-        riasec: profile.riasec_scores,
-        pnl: profile.profil_pnl,
-        compatibilite: profile.score_pnl_riasec,
-        metiers: profile.recommendations,
-        methodologie: profile.methodologie || 'RIASEC + PNL + RTMC'
+        rapport_orientation: {
+            candidat: {
+                nom: profile.name || 'Non spécifié',
+                email: profile.email || 'Non spécifié',
+                telephone: profile.phone || 'Non spécifié',
+                session_id: profile.session_id,
+                date_analyse: new Date().toLocaleDateString('fr-FR'),
+                heure_analyse: new Date().toLocaleTimeString('fr-FR')
+            },
+            analyse_riasec: {
+                scores: profile.riasec_scores || {},
+                profil_dominant: profile.profil_dominant || 'Non défini'
+            },
+            analyse_pnl: {
+                profil_detaille: profile.profil_pnl || {},
+                score_compatibilite: profile.score_pnl_riasec || 'Non calculé'
+            },
+            recommandations: {
+                metiers_rtmc: profile.recommendations || [],
+                secteurs_cibles: profile.secteurs_rtmc || [],
+                formations_suggerees: profile.formations || []
+            },
+            methodologie: profile.methodologie || 'RIASEC + PNL + RTMC - Analyse psychotechnique enrichie',
+            reference_rtmc: profile.rtmc_reference || 'https://rtmc.emploi.nat.tn/',
+            plateforme: 'TE QUAERO - Un avenir bien orienté'
+        }
     };
 
-    // Télécharger en JSON (peut être converti en PDF côté serveur)
+    // Créer le nom du fichier avec timestamp
+    const timestamp = new Date().toISOString().slice(0, 10);
+    const filename = `TE_QUAERO_Profil_${profile.name ? profile.name.replace(/\s+/g, '_') : profile.session_id}_${timestamp}.json`;
+
+    // Télécharger le fichier JSON
     const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `profil_orientation_${profile.session_id}.json`;
+    a.download = filename;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    alert('📄 Profil exporté ! Le fichier peut être utilisé pour générer un rapport PDF.');
+    alert('📄 Profil exporté avec succès ! Le fichier JSON contient toutes vos données d\'analyse.');}re utilisé pour générer un rapport PDF.');
 }
 </script>
 {% endblock %}
