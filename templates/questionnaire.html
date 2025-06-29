@@ -162,6 +162,106 @@ function displayResults(data) {
         html += '</div>';
     }
     
+    // Affichage du profil PNL si disponible
+    if (data.profil_pnl) {
+        html += '<hr><h6><i class="fas fa-brain"></i> Votre Profil PNL (Programmation Neuro-Linguistique):</h6>';
+        html += '<div class="row mb-3">';
+        html += `
+            <div class="col-md-6">
+                <div class="card border-warning">
+                    <div class="card-body">
+                        <h6 class="card-title text-warning">Style d'Apprentissage</h6>
+                        <p><strong>Canal Sensoriel:</strong> ${data.profil_pnl.canal_sensoriel}</p>
+                        <p><strong>Focus:</strong> ${data.profil_pnl.focus_attention}</p>
+                        <p><strong>Niveau de Détail:</strong> ${data.profil_pnl.niveau_detail}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-info">
+                    <div class="card-body">
+                        <h6 class="card-title text-info">Profil Comportemental</h6>
+                        <p><strong>Motivation:</strong> ${data.profil_pnl.strategie_motivation}</p>
+                        <p><strong>Référence:</strong> ${data.profil_pnl.systeme_reference}</p>
+                        <p><strong>Communication:</strong> ${data.profil_pnl.style_communication}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        html += '</div>';
+        
+        // Score de compatibilité PNL-RIASEC
+        if (data.compatibilite_pnl_riasec) {
+            const score = data.compatibilite_pnl_riasec.score;
+            const scoreColor = score >= 70 ? 'success' : score >= 50 ? 'warning' : 'danger';
+            html += `
+                <div class="alert alert-${scoreColor}">
+                    <h6><i class="fas fa-chart-line"></i> Compatibilité PNL-RIASEC: ${score}%</h6>
+                    <div class="progress mb-2">
+                        <div class="progress-bar bg-${scoreColor}" style="width: ${score}%"></div>
+                    </div>
+                    <small>Points forts: ${data.compatibilite_pnl_riasec.points_forts}/6 critères optimaux</small>
+                </div>
+            `;
+        }
+    }
+    
+    // Plan de développement PNL
+    if (data.plan_developpement_pnl && data.plan_developpement_pnl.strategies_apprentissage.length > 0) {
+        html += '<hr><h6><i class="fas fa-lightbulb"></i> Plan de Développement Personnalisé (PNL):</h6>';
+        html += '<div class="accordion" id="pnlAccordion">';
+        
+        html += `
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#strategiesCollapse">
+                        <i class="fas fa-study"></i> &nbsp; Stratégies d'Apprentissage Optimales
+                    </button>
+                </h2>
+                <div id="strategiesCollapse" class="accordion-collapse collapse show" data-bs-parent="#pnlAccordion">
+                    <div class="accordion-body">
+                        <ul>
+        `;
+        
+        data.plan_developpement_pnl.strategies_apprentissage.forEach(strategie => {
+            html += `<li>${strategie}</li>`;
+        });
+        
+        html += `
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        if (data.plan_developpement_pnl.exercices_pnl.length > 0) {
+            html += `
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#exercicesCollapse">
+                            <i class="fas fa-dumbbell"></i> &nbsp; Exercices PNL Recommandés
+                        </button>
+                    </h2>
+                    <div id="exercicesCollapse" class="accordion-collapse collapse" data-bs-parent="#pnlAccordion">
+                        <div class="accordion-body">
+                            <ul>
+            `;
+            
+            data.plan_developpement_pnl.exercices_pnl.forEach(exercice => {
+                html += `<li>${exercice}</li>`;
+            });
+            
+            html += `
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        html += '</div>';
+    }
+
     if (data.formations && data.formations.length > 0) {
         html += '<hr><h6><i class="fas fa-graduation-cap"></i> Formations Recommandées:</h6>';
         data.formations.forEach(formation => {
@@ -176,6 +276,9 @@ function displayResults(data) {
     
     html += `
         <hr>
+        <div class="alert alert-secondary">
+            <small><i class="fas fa-info-circle"></i> <strong>Méthodologie:</strong> ${data.methodologie || 'RIASEC + PNL + RTMC'}</small>
+        </div>
         <div class="text-center">
             <a href="/formations" class="btn btn-success me-2">Voir Plus de Formations</a>
             <a href="/emplois" class="btn btn-warning">Chercher des Emplois</a>

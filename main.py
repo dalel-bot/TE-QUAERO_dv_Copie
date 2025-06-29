@@ -187,7 +187,7 @@ questions_psychotechniques = [
         "max_choices": 5
     },
     
-    # SECTION G: Style de décision (3 questions)
+    # SECTION G: Style de décision et PNL (questions enrichies)
     {
         "id": 16,
         "question": "Quand tu dois faire un choix important, tu...",
@@ -202,6 +202,85 @@ questions_psychotechniques = [
         ],
         "type": "decision_style_1",
         "section": "G. Comment tu prends tes décisions"
+    },
+    # NOUVELLES QUESTIONS PNL
+    {
+        "id": 34,
+        "question": "PNL - Canal sensoriel dominant: Comment préfères-tu apprendre quelque chose de nouveau?",
+        "options": [
+            "En voyant des images, schémas, vidéos (Visuel)",
+            "En écoutant des explications, discussions (Auditif)", 
+            "En pratiquant, touchant, manipulant (Kinesthésique)",
+            "En lisant et prenant des notes (Lecture/Écriture)"
+        ],
+        "type": "pnl_learning_style",
+        "section": "H. Style d'apprentissage PNL"
+    },
+    {
+        "id": 35,
+        "question": "PNL - Stratégie de motivation: Qu'est-ce qui te motive le plus dans un travail?",
+        "options": [
+            "Éviter les problèmes et échecs (Évitement)",
+            "Atteindre des objectifs et réussir (Recherche)",
+            "Les deux selon le contexte (Mixte)"
+        ],
+        "type": "pnl_motivation_strategy",
+        "section": "H. Stratégies mentales PNL"
+    },
+    {
+        "id": 36,
+        "question": "PNL - Référence interne/externe: Pour évaluer ta performance au travail, tu préfères...",
+        "options": [
+            "Te fier à ton propre jugement (Référence interne)",
+            "Avoir des retours et avis des autres (Référence externe)",
+            "Combiner les deux approches (Mixte)"
+        ],
+        "type": "pnl_reference_system",
+        "section": "H. Système de référence PNL"
+    },
+    {
+        "id": 37,
+        "question": "PNL - Gestion du temps: Comment tu organises tes activités?",
+        "options": [
+            "Je planifie dans le temps (Dans le temps)",
+            "Je me projette et supervise (À travers le temps)",
+            "Je m'adapte selon les situations (Flexible)"
+        ],
+        "type": "pnl_time_management",
+        "section": "H. Gestion temporelle PNL"
+    },
+    {
+        "id": 38,
+        "question": "PNL - Focus attentionnel: Au travail, tu es plutôt...",
+        "options": [
+            "Concentré sur une seule tâche à la fois (Mono-focus)",
+            "Capable de gérer plusieurs tâches simultanément (Multi-focus)",
+            "Ça dépend de la situation (Adaptable)"
+        ],
+        "type": "pnl_attention_focus",
+        "section": "H. Focus attentionnel PNL"
+    },
+    {
+        "id": 39,
+        "question": "PNL - Relation aux détails: Quand tu travailles sur un projet...",
+        "options": [
+            "Tu aimes avoir une vision globale d'abord (Global)",
+            "Tu préfères commencer par les détails (Spécifique)",
+            "Tu alternes entre les deux (Équilibré)"
+        ],
+        "type": "pnl_detail_level",
+        "section": "H. Niveau de détail PNL"
+    },
+    {
+        "id": 40,
+        "question": "PNL - Communication: Ton style de communication naturel est...",
+        "options": [
+            "Direct et franc (Assertif)",
+            "Diplomatique et nuancé (Coopératif)",
+            "Ça dépend de la personne (Adaptable)"
+        ],
+        "type": "pnl_communication_style",
+        "section": "H. Style communication PNL"
     },
     {
         "id": 17,
@@ -618,6 +697,15 @@ def analyze_responses():
     motivation_profile = analyser_motivation_profonde(responses)
     language_skills = analyser_competences_linguistiques(responses)
     
+    # NOUVELLES ANALYSES PNL
+    profil_pnl = analyser_profil_pnl(responses)
+    compatibilite_pnl_riasec = analyser_compatibilite_pnl_riasec(profil_pnl, profil_dominant)
+    plan_developpement = generer_plan_developpement_pnl(profil_pnl, compatibilite_pnl_riasec)
+    
+    # Enrichir le message avec les données PNL
+    message += f" Profil PNL: Canal {profil_pnl['canal_sensoriel']}, {profil_pnl['strategie_motivation']}, {profil_pnl['systeme_reference']}."
+    message += f" Compatibilité PNL-RIASEC: {compatibilite_pnl_riasec['score']}%."
+    
     result = {
         'session_id': session_id,
         'profil': profil,
@@ -636,7 +724,13 @@ def analyze_responses():
         'motivation_profile': motivation_profile,
         'language_skills': language_skills,
         'score_total': calculer_score_compatibilite(scores_riasec, profil_dominant),
-        'rtmc_reference': f"Analyse basée sur RTMC - https://rtmc.emploi.nat.tn/"
+        'rtmc_reference': f"Analyse basée sur RTMC - https://rtmc.emploi.nat.tn/",
+        # NOUVELLES DONNÉES PNL
+        'profil_pnl': profil_pnl,
+        'compatibilite_pnl_riasec': compatibilite_pnl_riasec,
+        'plan_developpement_pnl': plan_developpement,
+        'score_pnl_riasec': compatibilite_pnl_riasec['score'],
+        'methodologie': 'RIASEC + PNL + RTMC - Analyse psychotechnique enrichie'
     }
     
     # Sauvegarder dans la base de données
@@ -926,6 +1020,202 @@ def analyser_competences_linguistiques(responses):
         levels = ["Faible", "Moyen", "Bon", "Excellent"]
         languages['anglais'] = levels[min(responses[32], 3)] if responses[32] < 4 else "Non évalué"
     return languages
+
+def analyser_profil_pnl(responses):
+    """Analyser le profil PNL complet du candidat"""
+    profil_pnl = {
+        'canal_sensoriel': 'Non évalué',
+        'strategie_motivation': 'Non évalué',
+        'systeme_reference': 'Non évalué',
+        'gestion_temps': 'Non évalué',
+        'focus_attention': 'Non évalué',
+        'niveau_detail': 'Non évalué',
+        'style_communication': 'Non évalué'
+    }
+    
+    # Question 34 - Canal sensoriel (index 33)
+    if len(responses) > 33:
+        canaux = ["Visuel", "Auditif", "Kinesthésique", "Lecture/Écriture"]
+        profil_pnl['canal_sensoriel'] = canaux[min(responses[33], 3)]
+    
+    # Question 35 - Stratégie motivation (index 34)
+    if len(responses) > 34:
+        strategies = ["Évitement", "Recherche", "Mixte"]
+        profil_pnl['strategie_motivation'] = strategies[min(responses[34], 2)]
+    
+    # Question 36 - Système référence (index 35)
+    if len(responses) > 35:
+        references = ["Référence interne", "Référence externe", "Mixte"]
+        profil_pnl['systeme_reference'] = references[min(responses[35], 2)]
+    
+    # Question 37 - Gestion temps (index 36)
+    if len(responses) > 36:
+        temps = ["Dans le temps", "À travers le temps", "Flexible"]
+        profil_pnl['gestion_temps'] = temps[min(responses[36], 2)]
+    
+    # Question 38 - Focus attention (index 37)
+    if len(responses) > 37:
+        focus = ["Mono-focus", "Multi-focus", "Adaptable"]
+        profil_pnl['focus_attention'] = focus[min(responses[37], 2)]
+    
+    # Question 39 - Niveau détail (index 38)
+    if len(responses) > 38:
+        details = ["Global", "Spécifique", "Équilibré"]
+        profil_pnl['niveau_detail'] = details[min(responses[38], 2)]
+    
+    # Question 40 - Style communication (index 39)
+    if len(responses) > 39:
+        styles = ["Assertif", "Coopératif", "Adaptable"]
+        profil_pnl['style_communication'] = styles[min(responses[39], 2)]
+    
+    return profil_pnl
+
+def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
+    """Analyser la compatibilité entre profil PNL et RIASEC pour optimiser les recommandations"""
+    
+    # Matrices de compatibilité PNL x RIASEC
+    compatibilites = {
+        'realistic': {
+            'canal_optimal': ['Kinesthésique', 'Visuel'],
+            'motivation_optimal': ['Recherche', 'Évitement'],
+            'reference_optimal': ['Référence interne'],
+            'focus_optimal': ['Mono-focus'],
+            'detail_optimal': ['Spécifique'],
+            'communication_optimal': ['Assertif']
+        },
+        'investigative': {
+            'canal_optimal': ['Lecture/Écriture', 'Visuel'],
+            'motivation_optimal': ['Recherche'],
+            'reference_optimal': ['Référence interne'],
+            'focus_optimal': ['Mono-focus', 'Adaptable'],
+            'detail_optimal': ['Spécifique', 'Global'],
+            'communication_optimal': ['Adaptable']
+        },
+        'artistic': {
+            'canal_optimal': ['Visuel', 'Kinesthésique'],
+            'motivation_optimal': ['Recherche'],
+            'reference_optimal': ['Référence interne', 'Mixte'],
+            'focus_optimal': ['Multi-focus', 'Adaptable'],
+            'detail_optimal': ['Global'],
+            'communication_optimal': ['Adaptable', 'Coopératif']
+        },
+        'social': {
+            'canal_optimal': ['Auditif', 'Kinesthésique'],
+            'motivation_optimal': ['Recherche'],
+            'reference_optimal': ['Référence externe', 'Mixte'],
+            'focus_optimal': ['Multi-focus'],
+            'detail_optimal': ['Global', 'Équilibré'],
+            'communication_optimal': ['Coopératif', 'Adaptable']
+        },
+        'enterprising': {
+            'canal_optimal': ['Auditif', 'Visuel'],
+            'motivation_optimal': ['Recherche'],
+            'reference_optimal': ['Référence externe'],
+            'focus_optimal': ['Multi-focus'],
+            'detail_optimal': ['Global'],
+            'communication_optimal': ['Assertif', 'Adaptable']
+        },
+        'conventional': {
+            'canal_optimal': ['Lecture/Écriture', 'Visuel'],
+            'motivation_optimal': ['Évitement', 'Recherche'],
+            'reference_optimal': ['Référence externe'],
+            'focus_optimal': ['Mono-focus'],
+            'detail_optimal': ['Spécifique'],
+            'communication_optimal': ['Coopératif']
+        }
+    }
+    
+    # Calculer le score de compatibilité
+    if profil_riasec_dominant not in compatibilites:
+        return {'score': 50, 'recommandations': []}
+    
+    optimal = compatibilites[profil_riasec_dominant]
+    score = 0
+    total_criteres = 6
+    recommandations = []
+    
+    # Vérifier chaque critère PNL
+    if profil_pnl['canal_sensoriel'] in optimal['canal_optimal']:
+        score += 1
+    else:
+        recommandations.append(f"Développer des compétences {optimal['canal_optimal'][0].lower()}")
+    
+    if profil_pnl['strategie_motivation'] in optimal['motivation_optimal']:
+        score += 1
+    
+    if profil_pnl['systeme_reference'] in optimal['reference_optimal']:
+        score += 1
+    else:
+        recommandations.append(f"Travailler sur {optimal['reference_optimal'][0].lower()}")
+    
+    if profil_pnl['focus_attention'] in optimal['focus_optimal']:
+        score += 1
+    
+    if profil_pnl['niveau_detail'] in optimal['detail_optimal']:
+        score += 1
+    
+    if profil_pnl['style_communication'] in optimal['communication_optimal']:
+        score += 1
+    else:
+        recommandations.append(f"Développer un style de communication {optimal['communication_optimal'][0].lower()}")
+    
+    score_pourcentage = int((score / total_criteres) * 100)
+    
+    return {
+        'score': score_pourcentage,
+        'recommandations': recommandations,
+        'points_forts': score,
+        'axes_amelioration': total_criteres - score
+    }
+
+def generer_plan_developpement_pnl(profil_pnl, compatibilite):
+    """Générer un plan de développement personnel basé sur PNL"""
+    plan = {
+        'formation_recommandee': [],
+        'exercices_pnl': [],
+        'strategies_apprentissage': [],
+        'conseil_carriere': []
+    }
+    
+    # Recommandations selon canal sensoriel
+    canal = profil_pnl['canal_sensoriel']
+    if canal == 'Visuel':
+        plan['strategies_apprentissage'].extend([
+            "Utiliser des schémas et diagrammes lors de l'apprentissage",
+            "Demander des supports visuels dans les formations",
+            "Créer des mind maps pour organiser les informations"
+        ])
+    elif canal == 'Auditif':
+        plan['strategies_apprentissage'].extend([
+            "Participer à des formations avec discussions",
+            "Utiliser des podcasts et audio pour apprendre",
+            "Expliquer à voix haute ce que tu apprends"
+        ])
+    elif canal == 'Kinesthésique':
+        plan['strategies_apprentissage'].extend([
+            "Privilégier les formations pratiques et stages",
+            "Apprendre en faisant et manipulant",
+            "Prendre des pauses actives pendant l'étude"
+        ])
+    
+    # Recommandations selon stratégie motivation
+    if profil_pnl['strategie_motivation'] == 'Évitement':
+        plan['conseil_carriere'].append(
+            "Choisir des métiers avec sécurité de l'emploi et peu de risques"
+        )
+    elif profil_pnl['strategie_motivation'] == 'Recherche':
+        plan['conseil_carriere'].append(
+            "Viser des métiers avec objectifs clairs et opportunités d'avancement"
+        )
+    
+    # Exercices PNL génériques
+    plan['exercices_pnl'].extend([
+        "Pratiquer la visualisation de réussite professionnelle",
+        "Développer l'ancrage de confiance en soi",
+        "Travailler sur la reformulation positive des objectifs"
+    ])
+    
+    return plan
 
 def calculer_score_compatibilite(scores_riasec, profil_dominant):
     """Calculer un score de compatibilité sur 100"""
