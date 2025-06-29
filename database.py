@@ -24,6 +24,20 @@ def init_database():
         )
     ''')
     
+    # Table pour les conversations chatbot
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS chatbot_conversations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_id TEXT,
+            message_user TEXT,
+            message_bot TEXT,
+            conversation_step INTEGER,
+            conversation_data JSON,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (session_id) REFERENCES candidate_responses(session_id)
+        )
+    ''')
+    
     # Table pour les statistiques
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS statistics (
@@ -130,6 +144,109 @@ def update_statistics():
     
     conn.commit()
     conn.close()
+
+def save_chatbot_conversation(session_id, user_message, bot_response, step, conversation_data=None):
+    """Sauvegarder une conversation chatbot"""
+    conn = sqlite3.connect('orientation_responses.db')
+    cursor = conn.cursor()
+    
+    try:
+        cursor.execute('''
+            INSERT INTO chatbot_conversations 
+            (session_id, message_user, message_bot, conversation_step, conversation_data, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ''', (
+            session_id,
+            user_message,
+            bot_response,
+            step,
+            json.dumps(conversation_data) if conversation_data else None,
+            datetime.now().isoformat()
+        ))
+        conn.commit()
+        return True
+    except Exception as e:
+        print(f"Erreur sauvegarde conversation: {e}")
+        return False
+    finally:
+        conn.close()
+
+def get_chatbot_history(session_id):
+    """Récupérer l'historique des conversations chatbot"""
+    conn = sqlite3.connect('orientation_responses.db')
+    cursor = conn.cursor()
+    
+    cursor.execute('''
+        SELECT * FROM chatbot_conversations 
+        WHERE session_id = ? 
+        ORDER BY created_at ASC
+    ''', (session_id,))
+    
+    conversations = cursor.fetchall()
+    conn.close()
+    
+    return [{
+        'id': conv[0],
+        'session_id': conv[1],
+        'user_message': conv[2],
+        'bot_response': conv[3],
+        'step': conv[4],
+        'conversation_data': json.loads(conv[5]) if conv[5] else {},
+        'created_at': conv[6]
+    } for conv in conversations]
+
+def save_chatbot_profile_analysis(session_id, chatbot_answers):
+    """Sauvegarder l'analyse du profil chatbot dans le profil principal"""
+    conn = sqlite3.connect('orientation_responses.db')
+    cursor = conn.cursor()
+    
+    try:
+        # Vérifier si le candidat existe déjà
+        cursor.execute('SELECT id FROM candidate_responses WHERE session_id = ?', (session_id,))
+        existing = cursor.fetchone()
+        
+        # Créer une analyse RIASEC basée sur les réponses chatbot
+        chatbot_analysis = analyze_conversation_profile(chatbot_answers)
+        
+        if existing:
+            # Mettre à jour le profil existant avec les données chatbot
+            cursor.execute('''
+                UPDATE candidate_responses 
+                SET recommendations = ?, updated_at = ?
+                WHERE session_id = ?
+            ''', (
+                json.dumps({
+                    'chatbot_analysis': chatbot_analysis,
+                    'conversation_answers': chatbot_answers,
+                    'source': 'chatbot_conversation'
+                }),
+                datetime.now().isoformat(),
+                session_id
+            ))
+        else:
+            # Créer un nouveau profil basé sur le chatbot
+            cursor.execute('''
+                INSERT INTO candidate_responses 
+                (session_id, responses, recommendations, created_at)
+                VALUES (?, ?, ?, ?)
+            ''', (
+                session_id,
+                json.dumps({'source': 'chatbot_only'}),
+                json.dumps({
+                    'chatbot_analysis': chatbot_analysis,
+                    'conversation_answers': chatbot_answers,
+                    'source': 'chatbot_conversation'
+                }),
+                datetime.now().isoformat()
+            ))
+        
+        conn.commit()
+        return True
+    except Exception as e:
+        print(f"Erreur sauvegarde analyse chatbot: {e}")
+        return False
+    finally:
+        conn.close()
 
 # Initialiser la base de données au démarrage
 init_database()

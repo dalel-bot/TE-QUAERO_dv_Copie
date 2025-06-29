@@ -5,7 +5,7 @@ import random
 import uuid
 import sqlite3
 from datetime import datetime
-from database import save_candidate_response, get_candidate_history, update_statistics
+from database import save_candidate_response, get_candidate_history, update_statistics, save_chatbot_conversation, get_chatbot_history, save_chatbot_profile_analysis
 
 app = Flask(__name__)
 
@@ -1724,8 +1724,13 @@ def api_chat():
     # Démarrage de la conversation
     if any(keyword in message for keyword in ['bonjour', 'salut', 'hello', 'ahla', 'salem']) and not session['conversation_started']:
         session['conversation_started'] = True
+        bot_response = 'Salut ! 😊 Je suis TE QUAERO, ton assistant pour trouver le métier qui te correspond. On discute tranquillement ensemble ?'
+        
+        # Sauvegarder la conversation
+        save_chatbot_conversation(session_id, message, bot_response, session['step'], session['answers'])
+        
         return jsonify({
-            'response': 'Salut ! 😊 Je suis TE QUAERO, ton assistant pour trouver le métier qui te correspond. On discute tranquillement ensemble ?',
+            'response': bot_response,
             'quick_replies': [
                 'Parfait !',
                 'D\'accord',
@@ -1938,8 +1943,10 @@ def api_chat():
         # Analyser le profil
         analysis = analyze_conversation_profile(session['answers'])
         
-        return jsonify({
-            'response': f'''Excellent, merci pour cette discussion ! 🎯
+        # Sauvegarder l'analyse complète dans la base de données
+        save_chatbot_profile_analysis(session_id, session['answers'])
+        
+        bot_response = f'''Excellent, merci pour cette discussion ! 🎯
 
 D\'après ce que tu m\'as dit, je pense que tu aimerais beaucoup ces métiers :
 
@@ -1952,7 +1959,13 @@ D\'après ce que tu m\'as dit, je pense que tu aimerais beaucoup ces métiers :
 💡 **Mon conseil :**
 {analysis['conseil']}
 
-Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions ?''',
+Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions ?'''
+        
+        # Sauvegarder cette conversation finale
+        save_chatbot_conversation(session_id, message, bot_response, session['step'], session['answers'])
+        
+        return jsonify({
+            'response': bot_response,
             'quick_replies': [
                 'Parle-moi du premier métier',
                 'Comment y arriver ?',
@@ -2239,6 +2252,49 @@ def update_profile():
         return jsonify({'success': False, 'error': str(e)})
     finally:
         conn.close()
+
+@app.route('/api/chatbot/history/<session_id>')
+def get_chatbot_conversation_history(session_id):
+    """Récupérer l'historique complet des conversations chatbot"""
+    try:
+        conversations = get_chatbot_history(session_id)
+        profile_data = get_candidate_history(session_id)
+        
+        return jsonify({
+            'success': True,
+            'conversations': conversations,
+            'profile_linked': profile_data is not None,
+            'total_messages': len(conversations),
+            'session_id': session_id
+        })
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        })
+
+@app.route('/api/profile/complete/<session_id>')
+def get_complete_profile_with_chatbot(session_id):
+    """Récupérer le profil complet incluant questionnaire + chatbot"""
+    try:
+        profile_data = get_candidate_history(session_id)
+        chatbot_conversations = get_chatbot_history(session_id)
+        
+        return jsonify({
+            'success': True,
+            'profile': profile_data,
+            'chatbot_conversations': chatbot_conversations,
+            'data_sources': {
+                'questionnaire': profile_data is not None,
+                'chatbot': len(chatbot_conversations) > 0
+            },
+            'total_interactions': len(chatbot_conversations) + (1 if profile_data else 0)
+        })
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        })
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
