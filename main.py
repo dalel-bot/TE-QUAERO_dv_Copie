@@ -283,6 +283,123 @@ questions_psychotechniques = [
         "section": "H. Style communication PNL"
     },
     {
+        "id": 41,
+        "question": "PNL - Métaprogrammes: Face à un changement, tu...",
+        "options": [
+            "T'adaptes facilement et cherches les opportunités",
+            "Préfères la stabilité et analyses les risques",
+            "Alternes selon le contexte"
+        ],
+        "type": "pnl_change_adaptation",
+        "section": "I. Métaprogrammes PNL"
+    },
+    {
+        "id": 42,
+        "question": "PNL - Orientation temporelle: Quand tu prends une décision...",
+        "options": [
+            "Tu penses aux leçons du passé",
+            "Tu te concentres sur le présent",
+            "Tu te projettes dans le futur",
+            "Tu combines les trois perspectives"
+        ],
+        "type": "pnl_temporal_orientation",
+        "section": "I. Orientation temporelle PNL"
+    },
+    {
+        "id": 43,
+        "question": "PNL - Mode de traitement: Pour résoudre un problème...",
+        "options": [
+            "Tu décomposes en étapes logiques (Séquentiel)",
+            "Tu vois l'ensemble d'un coup (Aléatoire)",
+            "Tu utilises les deux approches"
+        ],
+        "type": "pnl_processing_mode",
+        "section": "I. Mode traitement PNL"
+    },
+    {
+        "id": 44,
+        "question": "PNL - Relation aux autres: Au travail, tu préfères...",
+        "options": [
+            "Collaborer et partager (Similitudes)",
+            "Te distinguer et innover (Différences)",
+            "Équilibrer les deux (Mixte)"
+        ],
+        "type": "pnl_relationship_pattern",
+        "section": "I. Relations interpersonnelles PNL"
+    },
+    {
+        "id": 45,
+        "question": "PNL - Gestion des émotions: Sous pression, tu...",
+        "options": [
+            "Restes calme et rationnel",
+            "Utilises l'émotion comme moteur",
+            "Cherches du soutien émotionnel",
+            "T'isoles pour réfléchir"
+        ],
+        "type": "pnl_emotional_management",
+        "section": "I. Gestion émotionnelle PNL"
+    },
+    {
+        "id": 46,
+        "question": "PNL - Perception de l'autorité: Face à un chef/responsable...",
+        "options": [
+            "Tu respectes naturellement l'autorité",
+            "Tu questionnes et débats les décisions",
+            "Tu t'adaptes selon la personne",
+            "Tu préfères l'égalité"
+        ],
+        "type": "pnl_authority_perception",
+        "section": "I. Perception autorité PNL"
+    },
+    {
+        "id": 47,
+        "question": "PNL - Stratégie d'influence: Pour convaincre quelqu'un...",
+        "options": [
+            "Tu utilises des faits et de la logique",
+            "Tu fais appel aux émotions",
+            "Tu montres l'exemple",
+            "Tu adaptes selon la personne"
+        ],
+        "type": "pnl_influence_strategy",
+        "section": "I. Stratégies influence PNL"
+    },
+    {
+        "id": 48,
+        "question": "PNL - Rapport au risque: Face à une opportunité risquée...",
+        "options": [
+            "Tu l'évites par prudence",
+            "Tu l'évalues méthodiquement",
+            "Tu fonçes si ça t'inspire",
+            "Tu demandes conseil"
+        ],
+        "type": "pnl_risk_attitude",
+        "section": "I. Attitude face au risque PNL"
+    },
+    {
+        "id": 49,
+        "question": "PNL - Organisation mentale: Tes pensées sont plutôt...",
+        "options": [
+            "Structurées et ordonnées",
+            "Créatives et en associations",
+            "Pratiques et orientées action",
+            "Variables selon l'humeur"
+        ],
+        "type": "pnl_mental_organization",
+        "section": "I. Organisation mentale PNL"
+    },
+    {
+        "id": 50,
+        "question": "PNL - Ancrage des apprentissages: Tu retiens mieux quand...",
+        "options": [
+            "Tu écris et prends des notes",
+            "Tu répètes à voix haute",
+            "Tu pratiques immédiatement",
+            "Tu associes à des images/histoires"
+        ],
+        "type": "pnl_learning_anchoring",
+        "section": "I. Ancrage apprentissages PNL"
+    },
+    {
         "id": 17,
         "question": "Quand quelqu'un te propose une formation ou un travail, tu...",
         "options": [
@@ -1030,7 +1147,17 @@ def analyser_profil_pnl(responses):
         'gestion_temps': 'Non évalué',
         'focus_attention': 'Non évalué',
         'niveau_detail': 'Non évalué',
-        'style_communication': 'Non évalué'
+        'style_communication': 'Non évalué',
+        'adaptation_changement': 'Non évalué',
+        'orientation_temporelle': 'Non évalué',
+        'mode_traitement': 'Non évalué',
+        'pattern_relationnel': 'Non évalué',
+        'gestion_emotionnelle': 'Non évalué',
+        'perception_autorite': 'Non évalué',
+        'strategie_influence': 'Non évalué',
+        'attitude_risque': 'Non évalué',
+        'organisation_mentale': 'Non évalué',
+        'ancrage_apprentissage': 'Non évalué'
     }
     
     # Question 34 - Canal sensoriel (index 33)
@@ -1068,12 +1195,62 @@ def analyser_profil_pnl(responses):
         styles = ["Assertif", "Coopératif", "Adaptable"]
         profil_pnl['style_communication'] = styles[min(responses[39], 2)]
     
+    # Question 41 - Adaptation changement (index 40)
+    if len(responses) > 40:
+        adaptations = ["Orienté opportunités", "Orienté stabilité", "Adaptatif"]
+        profil_pnl['adaptation_changement'] = adaptations[min(responses[40], 2)]
+    
+    # Question 42 - Orientation temporelle (index 41)
+    if len(responses) > 41:
+        orientations = ["Orienté passé", "Orienté présent", "Orienté futur", "Multi-temporel"]
+        profil_pnl['orientation_temporelle'] = orientations[min(responses[41], 3)]
+    
+    # Question 43 - Mode traitement (index 42)
+    if len(responses) > 42:
+        modes = ["Séquentiel", "Aléatoire", "Mixte"]
+        profil_pnl['mode_traitement'] = modes[min(responses[42], 2)]
+    
+    # Question 44 - Pattern relationnel (index 43)
+    if len(responses) > 43:
+        patterns = ["Similitudes", "Différences", "Mixte"]
+        profil_pnl['pattern_relationnel'] = patterns[min(responses[43], 2)]
+    
+    # Question 45 - Gestion émotionnelle (index 44)
+    if len(responses) > 44:
+        gestions = ["Rationnel", "Émotionnel", "Recherche soutien", "Introspectif"]
+        profil_pnl['gestion_emotionnelle'] = gestions[min(responses[44], 3)]
+    
+    # Question 46 - Perception autorité (index 45)
+    if len(responses) > 45:
+        perceptions = ["Respectueux", "Questionneur", "Adaptatif", "Égalitaire"]
+        profil_pnl['perception_autorite'] = perceptions[min(responses[45], 3)]
+    
+    # Question 47 - Stratégie influence (index 46)
+    if len(responses) > 46:
+        strategies = ["Logique", "Émotionnelle", "Exemplaire", "Adaptative"]
+        profil_pnl['strategie_influence'] = strategies[min(responses[46], 3)]
+    
+    # Question 48 - Attitude risque (index 47)
+    if len(responses) > 47:
+        attitudes = ["Prudent", "Analytique", "Intuitif", "Consultatif"]
+        profil_pnl['attitude_risque'] = attitudes[min(responses[47], 3)]
+    
+    # Question 49 - Organisation mentale (index 48)
+    if len(responses) > 48:
+        organisations = ["Structuré", "Créatif", "Pragmatique", "Variable"]
+        profil_pnl['organisation_mentale'] = organisations[min(responses[48], 3)]
+    
+    # Question 50 - Ancrage apprentissage (index 49)
+    if len(responses) > 49:
+        ancrages = ["Écrit", "Oral", "Kinesthésique", "Visuel-associatif"]
+        profil_pnl['ancrage_apprentissage'] = ancrages[min(responses[49], 3)]
+    
     return profil_pnl
 
 def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
     """Analyser la compatibilité entre profil PNL et RIASEC pour optimiser les recommandations"""
     
-    # Matrices de compatibilité PNL x RIASEC
+    # Matrices de compatibilité PNL x RIASEC enrichies
     compatibilites = {
         'realistic': {
             'canal_optimal': ['Kinesthésique', 'Visuel'],
@@ -1081,7 +1258,12 @@ def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
             'reference_optimal': ['Référence interne'],
             'focus_optimal': ['Mono-focus'],
             'detail_optimal': ['Spécifique'],
-            'communication_optimal': ['Assertif']
+            'communication_optimal': ['Assertif'],
+            'adaptation_optimal': ['Orienté stabilité'],
+            'traitement_optimal': ['Séquentiel'],
+            'relationnel_optimal': ['Similitudes'],
+            'autorite_optimal': ['Respectueux', 'Adaptatif'],
+            'risque_optimal': ['Prudent', 'Analytique']
         },
         'investigative': {
             'canal_optimal': ['Lecture/Écriture', 'Visuel'],
@@ -1089,7 +1271,12 @@ def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
             'reference_optimal': ['Référence interne'],
             'focus_optimal': ['Mono-focus', 'Adaptable'],
             'detail_optimal': ['Spécifique', 'Global'],
-            'communication_optimal': ['Adaptable']
+            'communication_optimal': ['Adaptable'],
+            'adaptation_optimal': ['Orienté opportunités', 'Adaptatif'],
+            'traitement_optimal': ['Séquentiel', 'Mixte'],
+            'relationnel_optimal': ['Différences', 'Mixte'],
+            'autorite_optimal': ['Questionneur', 'Adaptatif'],
+            'risque_optimal': ['Analytique']
         },
         'artistic': {
             'canal_optimal': ['Visuel', 'Kinesthésique'],
@@ -1097,7 +1284,12 @@ def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
             'reference_optimal': ['Référence interne', 'Mixte'],
             'focus_optimal': ['Multi-focus', 'Adaptable'],
             'detail_optimal': ['Global'],
-            'communication_optimal': ['Adaptable', 'Coopératif']
+            'communication_optimal': ['Adaptable', 'Coopératif'],
+            'adaptation_optimal': ['Orienté opportunités'],
+            'traitement_optimal': ['Aléatoire', 'Mixte'],
+            'relationnel_optimal': ['Différences'],
+            'autorite_optimal': ['Égalitaire', 'Questionneur'],
+            'risque_optimal': ['Intuitif']
         },
         'social': {
             'canal_optimal': ['Auditif', 'Kinesthésique'],
@@ -1105,7 +1297,12 @@ def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
             'reference_optimal': ['Référence externe', 'Mixte'],
             'focus_optimal': ['Multi-focus'],
             'detail_optimal': ['Global', 'Équilibré'],
-            'communication_optimal': ['Coopératif', 'Adaptable']
+            'communication_optimal': ['Coopératif', 'Adaptable'],
+            'adaptation_optimal': ['Adaptatif'],
+            'traitement_optimal': ['Mixte'],
+            'relationnel_optimal': ['Similitudes'],
+            'autorite_optimal': ['Coopératif', 'Adaptatif'],
+            'risque_optimal': ['Consultatif']
         },
         'enterprising': {
             'canal_optimal': ['Auditif', 'Visuel'],
@@ -1113,7 +1310,12 @@ def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
             'reference_optimal': ['Référence externe'],
             'focus_optimal': ['Multi-focus'],
             'detail_optimal': ['Global'],
-            'communication_optimal': ['Assertif', 'Adaptable']
+            'communication_optimal': ['Assertif', 'Adaptable'],
+            'adaptation_optimal': ['Orienté opportunités'],
+            'traitement_optimal': ['Aléatoire', 'Mixte'],
+            'relationnel_optimal': ['Différences'],
+            'autorite_optimal': ['Questionneur', 'Respectueux'],
+            'risque_optimal': ['Intuitif', 'Analytique']
         },
         'conventional': {
             'canal_optimal': ['Lecture/Écriture', 'Visuel'],
@@ -1121,7 +1323,12 @@ def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
             'reference_optimal': ['Référence externe'],
             'focus_optimal': ['Mono-focus'],
             'detail_optimal': ['Spécifique'],
-            'communication_optimal': ['Coopératif']
+            'communication_optimal': ['Coopératif'],
+            'adaptation_optimal': ['Orienté stabilité'],
+            'traitement_optimal': ['Séquentiel'],
+            'relationnel_optimal': ['Similitudes'],
+            'autorite_optimal': ['Respectueux'],
+            'risque_optimal': ['Prudent']
         }
     }
     
@@ -1131,10 +1338,10 @@ def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
     
     optimal = compatibilites[profil_riasec_dominant]
     score = 0
-    total_criteres = 6
+    total_criteres = 11  # Augmenté pour inclure les nouvelles dimensions
     recommandations = []
     
-    # Vérifier chaque critère PNL
+    # Vérifier chaque critère PNL de base
     if profil_pnl['canal_sensoriel'] in optimal['canal_optimal']:
         score += 1
     else:
@@ -1158,6 +1365,22 @@ def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
         score += 1
     else:
         recommandations.append(f"Développer un style de communication {optimal['communication_optimal'][0].lower()}")
+    
+    # Vérifier les nouvelles dimensions PNL
+    if profil_pnl['adaptation_changement'] in optimal['adaptation_optimal']:
+        score += 1
+    
+    if profil_pnl['mode_traitement'] in optimal['traitement_optimal']:
+        score += 1
+    
+    if profil_pnl['pattern_relationnel'] in optimal['relationnel_optimal']:
+        score += 1
+    
+    if profil_pnl['perception_autorite'] in optimal['autorite_optimal']:
+        score += 1
+    
+    if profil_pnl['attitude_risque'] in optimal['risque_optimal']:
+        score += 1
     
     score_pourcentage = int((score / total_criteres) * 100)
     

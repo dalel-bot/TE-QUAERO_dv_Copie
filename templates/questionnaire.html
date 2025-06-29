@@ -167,23 +167,36 @@ function displayResults(data) {
         html += '<hr><h6><i class="fas fa-brain"></i> Votre Profil PNL (Programmation Neuro-Linguistique):</h6>';
         html += '<div class="row mb-3">';
         html += `
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="card border-warning">
                     <div class="card-body">
                         <h6 class="card-title text-warning">Style d'Apprentissage</h6>
                         <p><strong>Canal Sensoriel:</strong> ${data.profil_pnl.canal_sensoriel}</p>
                         <p><strong>Focus:</strong> ${data.profil_pnl.focus_attention}</p>
                         <p><strong>Niveau de Détail:</strong> ${data.profil_pnl.niveau_detail}</p>
+                        <p><strong>Ancrage:</strong> ${data.profil_pnl.ancrage_apprentissage || 'Non évalué'}</p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="card border-info">
                     <div class="card-body">
                         <h6 class="card-title text-info">Profil Comportemental</h6>
                         <p><strong>Motivation:</strong> ${data.profil_pnl.strategie_motivation}</p>
                         <p><strong>Référence:</strong> ${data.profil_pnl.systeme_reference}</p>
                         <p><strong>Communication:</strong> ${data.profil_pnl.style_communication}</p>
+                        <p><strong>Gestion émotions:</strong> ${data.profil_pnl.gestion_emotionnelle || 'Non évalué'}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-success">
+                    <div class="card-body">
+                        <h6 class="card-title text-success">Métaprogrammes</h6>
+                        <p><strong>Changement:</strong> ${data.profil_pnl.adaptation_changement || 'Non évalué'}</p>
+                        <p><strong>Traitement:</strong> ${data.profil_pnl.mode_traitement || 'Non évalué'}</p>
+                        <p><strong>Relations:</strong> ${data.profil_pnl.pattern_relationnel || 'Non évalué'}</p>
+                        <p><strong>Autorité:</strong> ${data.profil_pnl.perception_autorite || 'Non évalué'}</p>
                     </div>
                 </div>
             </div>
