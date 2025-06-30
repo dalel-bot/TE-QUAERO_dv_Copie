@@ -1,13 +1,18 @@
-
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, session, send_from_directory
+import uuid
+import os
 import json
 import random
-import uuid
 import sqlite3
 from datetime import datetime
 from database import save_candidate_response, get_candidate_history, update_statistics, save_chatbot_conversation, get_chatbot_history, save_chatbot_profile_analysis
 
 app = Flask(__name__)
+app.secret_key = 'your-secret-key-here'
+
+@app.route('/static/<path:filename>')
+def static_files(filename):
+    return send_from_directory('static', filename)
 
 # Base de données des métiers mise à jour selon le référentiel RTMC
 # Source: https://rtmc.emploi.nat.tn/ - Réseau Tunisien du Marché de l'Emploi
@@ -56,7 +61,7 @@ questions_psychotechniques = [
         "type": "geographic",
         "section": "A. Données de base"
     },
-    
+
     # SECTION B: Objectifs
     {
         "id": 6,
@@ -88,7 +93,7 @@ questions_psychotechniques = [
         "type": "mobility",
         "section": "B. Tes objectifs"
     },
-    
+
     # SECTION C: Profil de personnalité RIASEC (choix multiple)
     {
         "id": 9,
@@ -106,7 +111,7 @@ questions_psychotechniques = [
         "multiple": True,
         "max_choices": 2
     },
-    
+
     # SECTION D: Motivations personnelles
     {
         "id": 10,
@@ -122,7 +127,7 @@ questions_psychotechniques = [
         "type": "motivations",
         "section": "D. Tes motivations personnelles"
     },
-    
+
     # SECTION E: Préférences de travail
     {
         "id": 11,
@@ -165,7 +170,7 @@ questions_psychotechniques = [
         "type": "riasec_preference",
         "section": "E. Préférences"
     },
-    
+
     # SECTION F: Intérêts (choix multiples)
     {
         "id": 15,
@@ -188,7 +193,7 @@ questions_psychotechniques = [
         "multiple": True,
         "max_choices": 5
     },
-    
+
     # SECTION G: Style de décision et PNL (questions enrichies)
     {
         "id": 16,
@@ -431,7 +436,7 @@ questions_psychotechniques = [
         "type": "decision_style_3",
         "section": "G. Comment tu prends tes décisions"
     },
-    
+
     # SECTION 2: Découvrir les métiers
     {
         "id": 19,
@@ -482,7 +487,7 @@ questions_psychotechniques = [
         "type": "work_environment",
         "section": "2B. Environnement de travail"
     },
-    
+
     # NOUVELLES QUESTIONS IMPORTANTES
     {
         "id": 22,
@@ -550,7 +555,7 @@ questions_psychotechniques = [
         "type": "authority_relationship", 
         "section": "2C. Relation à l'autorité"
     },
-    
+
     # SECTION 3: Formation - Questions réorganisées
     {
         "id": 27,
@@ -582,7 +587,7 @@ questions_psychotechniques = [
         "multiple": True,
         "max_choices": 4
     },
-    
+
     # SECTION 4: Questions sur l'emploi et le marché du travail
     {
         "id": 30,
@@ -666,7 +671,7 @@ metiers_database = {
 }
 
 # Base de données des formations professionnelles en Tunisie
-formations_database = {
+formations_database ={
     "informatique": [
         {"nom": "Centres ANETI - Informatique de base", "durée": "3-6 mois", "lieu": "Tunis, Sfax, Sousse"},
         {"nom": "Gomycode - Développement Web", "durée": "6 mois", "lieu": "Tunis, Sfax"},
@@ -733,7 +738,7 @@ def analyze_responses():
     responses = request.json.get('responses', [])
     session_id = request.json.get('session_id', str(uuid.uuid4()))
     candidate_info = request.json.get('candidate_info', {})
-    
+
     # Analyser le profil utilisateur de base
     profil = {
         'genre': None,
@@ -747,14 +752,14 @@ def analyze_responses():
         'valeurs': None,
         'mobilite': None
     }
-    
+
     # Extraire les réponses de base
     if len(responses) >= 4:
         profil['genre'] = questions_psychotechniques[0]['options'][responses[0]] if responses[0] < len(questions_psychotechniques[0]['options']) else None
         profil['age'] = questions_psychotechniques[1]['options'][responses[1]] if responses[1] < len(questions_psychotechniques[1]['options']) else None
         profil['education'] = questions_psychotechniques[2]['options'][responses[2]] if responses[2] < len(questions_psychotechniques[2]['options']) else None
         profil['ville'] = questions_psychotechniques[3]['options'][responses[3]] if responses[3] < len(questions_psychotechniques[3]['options']) else None
-    
+
     # Extraire les réponses sur la personnalité et les préférences
     if len(responses) >= 21:
         profil['passion'] = questions_psychotechniques[4]['options'][responses[4]] if responses[4] < len(questions_psychotechniques[4]['options']) else None
@@ -763,14 +768,14 @@ def analyze_responses():
         profil['aspirations'] = questions_psychotechniques[11]['options'][responses[11]] if responses[11] < len(questions_psychotechniques[11]['options']) else None
         profil['valeurs'] = questions_psychotechniques[12]['options'][responses[12]] if responses[12] < len(questions_psychotechniques[12]['options']) else None
         profil['mobilite'] = questions_psychotechniques[17]['options'][responses[17]] if responses[17] < len(questions_psychotechniques[17]['options']) else None
-    
+
     # Analyse RIASEC enrichie et style de décision
     scores_riasec = analyser_riasec_enrichi(responses)
     style_decision = analyser_profil_decision(responses)
-    
+
     # Déterminer le profil RIASEC dominant
     profil_dominant = max(scores_riasec.items(), key=lambda x: x[1])[0]
-    
+
     # Mapper les profils RIASEC vers les domaines RTMC
     riasec_to_rtmc_sectors = {
         'realistic': ['Bâtiment et travaux publics', 'Transport et maintenance', 'Agriculture'],
@@ -780,17 +785,17 @@ def analyze_responses():
         'enterprising': ['Commerce de détail', 'Services aux entreprises'],
         'conventional': ['Administration', 'Services aux entreprises']
     }
-    
+
     # Récupérer les métiers RTMC recommandés
     sectors_rtmc = riasec_to_rtmc_sectors.get(profil_dominant, ['Commerce de détail'])
     metiers_rtmc_recommandes = []
-    
+
     for sector in sectors_rtmc:
         metiers_rtmc_recommandes.extend(get_metiers_by_rtmc_sector(sector))
-    
+
     # Limiter à 5 métiers les plus pertinents
     metiers_rtmc_recommandes = metiers_rtmc_recommandes[:5]
-    
+
     # Garder la compatibilité avec l'ancien système
     domaine_recommande = {
         'realistic': 'technique',
@@ -800,31 +805,31 @@ def analyze_responses():
         'enterprising': 'service',
         'conventional': 'service'
     }.get(profil_dominant, 'service')
-    
+
     formations_recommandees = formations_database.get(domaine_recommande, formations_database.get('informatique', []))
-    
+
     # Message personnalisé avec référence RTMC et TE QUAERO
     message = f"TE QUAERO - Profil analysé selon RTMC: {profil['genre']} de {profil['age']}, niveau {profil['education']}, basé(e) à {profil['ville']}. "
     message += f"Profil RIASEC dominant: {profil_dominant.title()}. "
     if profil['passion']:
         message += f"Passionné(e) par: {profil['passion']}. "
     message += f"Secteurs RTMC recommandés: {', '.join(sectors_rtmc[:2])}."
-    
+
     # Analyser les nouvelles dimensions
     stress_management = analyser_gestion_stress(responses)
     confidence_level = analyser_niveau_confiance(responses)
     motivation_profile = analyser_motivation_profonde(responses)
     language_skills = analyser_competences_linguistiques(responses)
-    
+
     # NOUVELLES ANALYSES PNL
     profil_pnl = analyser_profil_pnl(responses)
     compatibilite_pnl_riasec = analyser_compatibilite_pnl_riasec(profil_pnl, profil_dominant)
     plan_developpement = generer_plan_developpement_pnl(profil_pnl, compatibilite_pnl_riasec)
-    
+
     # Enrichir le message avec les données PNL
     message += f" Profil PNL: Canal {profil_pnl['canal_sensoriel']}, {profil_pnl['strategie_motivation']}, {profil_pnl['systeme_reference']}."
     message += f" Compatibilité PNL-RIASEC: {compatibilite_pnl_riasec['score']}%."
-    
+
     result = {
         'session_id': session_id,
         'profil': profil,
@@ -851,11 +856,11 @@ def analyze_responses():
         'score_pnl_riasec': compatibilite_pnl_riasec['score'],
         'methodologie': 'RIASEC + PNL + RTMC - Analyse psychotechnique enrichie'
     }
-    
+
     # Sauvegarder dans la base de données
     save_candidate_response(session_id, responses, result, candidate_info)
     update_statistics()
-    
+
     return jsonify(result)
 
 def analyser_profil_decision(responses):
@@ -869,19 +874,19 @@ def analyser_profil_decision(responses):
         'transporte': 0,
         'opportun': 0
     }
-    
+
     # Mapper les réponses aux styles
     style_mapping = [
         'authentique', 'rationnel', 'spontane', 'engage', 
         'inspire', 'transporte', 'opportun'
     ]
-    
+
     # Analyser les questions 16, 17, 18 (indices 15, 16, 17)
     for q_index in [15, 16, 17]:
         if q_index < len(responses) and responses[q_index] < len(style_mapping):
             style = style_mapping[responses[q_index]]
             styles_decision[style] += 1
-    
+
     # Trouver le style dominant
     style_dominant = max(styles_decision.items(), key=lambda x: x[1])
     return style_dominant[0] if style_dominant[1] >= 2 else 'mixte'
@@ -896,7 +901,7 @@ def analyser_riasec_enrichi(responses):
         'enterprising': 0,
         'conventional': 0
     }
-    
+
     # Question 9 (profil personnalité - choix multiples)
     if len(responses) > 8:
         riasec_mapping_q9 = {
@@ -910,7 +915,7 @@ def analyser_riasec_enrichi(responses):
         # Cette question permet choix multiples, donc on additionne
         if responses[8] in riasec_mapping_q9:
             scores_riasec[riasec_mapping_q9[responses[8]]] += 3
-    
+
     # Question 14 (préférence RIASEC)
     if len(responses) > 13:
         riasec_mapping_q14 = {
@@ -923,7 +928,7 @@ def analyser_riasec_enrichi(responses):
         }
         if responses[13] in riasec_mapping_q14:
             scores_riasec[riasec_mapping_q14[responses[13]]] += 3
-    
+
     # Question 15 (intérêts - choix multiples)
     if len(responses) > 14:
         interest_mapping = {
@@ -941,7 +946,7 @@ def analyser_riasec_enrichi(responses):
         }
         if responses[14] in interest_mapping:
             scores_riasec[interest_mapping[responses[14]]] += 1
-    
+
     # Question 19 (domaines préférés)
     if len(responses) > 18:
         domain_mapping = {
@@ -996,13 +1001,13 @@ def generer_conseils_personnalises_rtmc(profil_dominant, profil, style_decision=
             "Formation gestion et organisation selon standards RTMC"
         ]
     }
-    
+
     conseils = conseils_base.get(profil_dominant, ["Continue à explorer selon RTMC"])
-    
+
     # Ajouter conseil spécifique aux secteurs RTMC
     if secteurs_rtmc:
         conseils.append(f"Secteurs RTMC prioritaires pour toi: {', '.join(secteurs_rtmc[:2])}")
-    
+
     return conseils
 
 @app.route('/api/rtmc/search', methods=['POST'])
@@ -1010,9 +1015,9 @@ def search_rtmc_metiers():
     """API pour rechercher dans la base RTMC"""
     query = request.json.get('query', '').lower()
     sector = request.json.get('sector', '')
-    
+
     results = []
-    
+
     # Recherche dans tous les métiers
     for domaine, metiers in metiers_database.items():
         for metier in metiers:
@@ -1021,16 +1026,16 @@ def search_rtmc_metiers():
                 query in metier['description'].lower() or 
                 query in metier['secteur'].lower() or
                 (sector and sector.lower() in metier['secteur'].lower())):
-                
+
                 results.append({
                     'metier': metier,
                     'domaine': domaine,
                     'match_score': calculate_match_score(query, metier)
                 })
-    
+
     # Trier par pertinence
     results.sort(key=lambda x: x['match_score'], reverse=True)
-    
+
     return jsonify({
         'results': results[:10],  # Top 10 résultats
         'total': len(results),
@@ -1042,7 +1047,7 @@ def calculate_match_score(query, metier):
     """Calculer un score de pertinence pour la recherche"""
     score = 0
     query_words = query.split()
-    
+
     for word in query_words:
         if word in metier['nom'].lower():
             score += 10
@@ -1052,18 +1057,18 @@ def calculate_match_score(query, metier):
             score += 3
         if word in metier['niveau'].lower():
             score += 2
-    
+
     return score
 
 @app.route('/api/rtmc/sectors')
 def get_rtmc_sectors():
     """Récupérer tous les secteurs RTMC disponibles"""
     sectors = set()
-    
+
     for domaine, metiers in metiers_database.items():
         for metier in metiers:
             sectors.add(metier['secteur'])
-    
+
     return jsonify({
         'sectors': sorted(list(sectors)),
         'total': len(sectors),
@@ -1073,24 +1078,24 @@ def get_rtmc_sectors():
 @app.route('/api/rtmc/metier/<rtmc_code>')
 def get_metier_by_code(rtmc_code):
     """Récupérer un métier spécifique par son code RTMC"""
-    
+
     for domaine, metiers in metiers_database.items():
         for metier in metiers:
             if metier.get('rtmc_code') == rtmc_code:
                 # Récupérer les formations associées
                 formations_associees = formations_database.get(domaine, [])
-                
+
                 return jsonify({
                     'metier': metier,
                     'domaine': domaine,
                     'formations': formations_associees,
                     'rtmc_reference': f"https://rtmc.emploi.nat.tn/ - Code: {rtmc_code}"
                 })
-    
+
     return jsonify({'error': 'Métier non trouvé', 'rtmc_code': rtmc_code}), 404
 
 
-    
+
     return scores_riasec
 
 def analyser_gestion_stress(responses):
@@ -1161,97 +1166,97 @@ def analyser_profil_pnl(responses):
         'organisation_mentale': 'Non évalué',
         'ancrage_apprentissage': 'Non évalué'
     }
-    
+
     # Question 34 - Canal sensoriel (index 33)
     if len(responses) > 33:
         canaux = ["Visuel", "Auditif", "Kinesthésique", "Lecture/Écriture"]
         profil_pnl['canal_sensoriel'] = canaux[min(responses[33], 3)]
-    
+
     # Question 35 - Stratégie motivation (index 34)
     if len(responses) > 34:
         strategies = ["Évitement", "Recherche", "Mixte"]
         profil_pnl['strategie_motivation'] = strategies[min(responses[34], 2)]
-    
+
     # Question 36 - Système référence (index 35)
     if len(responses) > 35:
         references = ["Référence interne", "Référence externe", "Mixte"]
         profil_pnl['systeme_reference'] = references[min(responses[35], 2)]
-    
+
     # Question 37 - Gestion temps (index 36)
     if len(responses) > 36:
         temps = ["Dans le temps", "À travers le temps", "Flexible"]
         profil_pnl['gestion_temps'] = temps[min(responses[36], 2)]
-    
+
     # Question 38 - Focus attention (index 37)
     if len(responses) > 37:
         focus = ["Mono-focus", "Multi-focus", "Adaptable"]
         profil_pnl['focus_attention'] = focus[min(responses[37], 2)]
-    
+
     # Question 39 - Niveau détail (index 38)
     if len(responses) > 38:
         details = ["Global", "Spécifique", "Équilibré"]
         profil_pnl['niveau_detail'] = details[min(responses[38], 2)]
-    
+
     # Question 40 - Style communication (index 39)
     if len(responses) > 39:
         styles = ["Assertif", "Coopératif", "Adaptable"]
         profil_pnl['style_communication'] = styles[min(responses[39], 2)]
-    
+
     # Question 41 - Adaptation changement (index 40)
     if len(responses) > 40:
         adaptations = ["Orienté opportunités", "Orienté stabilité", "Adaptatif"]
         profil_pnl['adaptation_changement'] = adaptations[min(responses[40], 2)]
-    
+
     # Question 42 - Orientation temporelle (index 41)
     if len(responses) > 41:
         orientations = ["Orienté passé", "Orienté présent", "Orienté futur", "Multi-temporel"]
         profil_pnl['orientation_temporelle'] = orientations[min(responses[41], 3)]
-    
+
     # Question 43 - Mode traitement (index 42)
     if len(responses) > 42:
         modes = ["Séquentiel", "Aléatoire", "Mixte"]
         profil_pnl['mode_traitement'] = modes[min(responses[42], 2)]
-    
+
     # Question 44 - Pattern relationnel (index 43)
     if len(responses) > 43:
         patterns = ["Similitudes", "Différences", "Mixte"]
         profil_pnl['pattern_relationnel'] = patterns[min(responses[43], 2)]
-    
+
     # Question 45 - Gestion émotionnelle (index 44)
     if len(responses) > 44:
         gestions = ["Rationnel", "Émotionnel", "Recherche soutien", "Introspectif"]
         profil_pnl['gestion_emotionnelle'] = gestions[min(responses[44], 3)]
-    
+
     # Question 46 - Perception autorité (index 45)
     if len(responses) > 45:
         perceptions = ["Respectueux", "Questionneur", "Adaptatif", "Égalitaire"]
         profil_pnl['perception_autorite'] = perceptions[min(responses[45], 3)]
-    
+
     # Question 47 - Stratégie influence (index 46)
     if len(responses) > 46:
         strategies = ["Logique", "Émotionnelle", "Exemplaire", "Adaptative"]
         profil_pnl['strategie_influence'] = strategies[min(responses[46], 3)]
-    
+
     # Question 48 - Attitude risque (index 47)
     if len(responses) > 47:
         attitudes = ["Prudent", "Analytique", "Intuitif", "Consultatif"]
         profil_pnl['attitude_risque'] = attitudes[min(responses[47], 3)]
-    
+
     # Question 49 - Organisation mentale (index 48)
     if len(responses) > 48:
         organisations = ["Structuré", "Créatif", "Pragmatique", "Variable"]
         profil_pnl['organisation_mentale'] = organisations[min(responses[48], 3)]
-    
+
     # Question 50 - Ancrage apprentissage (index 49)
     if len(responses) > 49:
         ancrages = ["Écrit", "Oral", "Kinesthésique", "Visuel-associatif"]
         profil_pnl['ancrage_apprentissage'] = ancrages[min(responses[49], 3)]
-    
+
     return profil_pnl
 
 def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
     """Analyser la compatibilité entre profil PNL et RIASEC pour optimiser les recommandations"""
-    
+
     # Matrices de compatibilité PNL x RIASEC enrichies
     compatibilites = {
         'realistic': {
@@ -1333,59 +1338,59 @@ def analyser_compatibilite_pnl_riasec(profil_pnl, profil_riasec_dominant):
             'risque_optimal': ['Prudent']
         }
     }
-    
+
     # Calculer le score de compatibilité
     if profil_riasec_dominant not in compatibilites:
         return {'score': 50, 'recommandations': []}
-    
+
     optimal = compatibilites[profil_riasec_dominant]
     score = 0
     total_criteres = 11  # Augmenté pour inclure les nouvelles dimensions
     recommandations = []
-    
+
     # Vérifier chaque critère PNL de base
     if profil_pnl['canal_sensoriel'] in optimal['canal_optimal']:
         score += 1
     else:
         recommandations.append(f"Développer des compétences {optimal['canal_optimal'][0].lower()}")
-    
+
     if profil_pnl['strategie_motivation'] in optimal['motivation_optimal']:
         score += 1
-    
+
     if profil_pnl['systeme_reference'] in optimal['reference_optimal']:
         score += 1
     else:
         recommandations.append(f"Travailler sur {optimal['reference_optimal'][0].lower()}")
-    
+
     if profil_pnl['focus_attention'] in optimal['focus_optimal']:
         score += 1
-    
+
     if profil_pnl['niveau_detail'] in optimal['detail_optimal']:
         score += 1
-    
+
     if profil_pnl['style_communication'] in optimal['communication_optimal']:
         score += 1
     else:
         recommandations.append(f"Développer un style de communication {optimal['communication_optimal'][0].lower()}")
-    
+
     # Vérifier les nouvelles dimensions PNL
     if profil_pnl['adaptation_changement'] in optimal['adaptation_optimal']:
         score += 1
-    
+
     if profil_pnl['mode_traitement'] in optimal['traitement_optimal']:
         score += 1
-    
+
     if profil_pnl['pattern_relationnel'] in optimal['relationnel_optimal']:
         score += 1
-    
+
     if profil_pnl['perception_autorite'] in optimal['autorite_optimal']:
         score += 1
-    
+
     if profil_pnl['attitude_risque'] in optimal['risque_optimal']:
         score += 1
-    
+
     score_pourcentage = int((score / total_criteres) * 100)
-    
+
     return {
         'score': score_pourcentage,
         'recommandations': recommandations,
@@ -1401,7 +1406,7 @@ def generer_plan_developpement_pnl(profil_pnl, compatibilite):
         'strategies_apprentissage': [],
         'conseil_carriere': []
     }
-    
+
     # Recommandations selon canal sensoriel
     canal = profil_pnl['canal_sensoriel']
     if canal == 'Visuel':
@@ -1422,7 +1427,7 @@ def generer_plan_developpement_pnl(profil_pnl, compatibilite):
             "Apprendre en faisant et manipulant",
             "Prendre des pauses actives pendant l'étude"
         ])
-    
+
     # Recommandations selon stratégie motivation
     if profil_pnl['strategie_motivation'] == 'Évitement':
         plan['conseil_carriere'].append(
@@ -1432,27 +1437,27 @@ def generer_plan_developpement_pnl(profil_pnl, compatibilite):
         plan['conseil_carriere'].append(
             "Viser des métiers avec objectifs clairs et opportunités d'avancement"
         )
-    
+
     # Exercices PNL génériques
     plan['exercices_pnl'].extend([
         "Pratiquer la visualisation de réussite professionnelle",
         "Développer l'ancrage de confiance en soi",
         "Travailler sur la reformulation positive des objectifs"
     ])
-    
+
     return plan
 
 def calculer_score_compatibilite(scores_riasec, profil_dominant):
     """Calculer un score de compatibilité sur 100"""
     if not scores_riasec:
         return 50
-    
+
     score_max = max(scores_riasec.values())
     score_total = sum(scores_riasec.values())
-    
+
     if score_total == 0:
         return 50
-    
+
     # Score basé sur la dominance du profil principal
     compatibilite = min(100, int((score_max / score_total) * 100))
     return compatibilite
@@ -1499,9 +1504,9 @@ def generer_conseils_personnalises(profil_dominant, profil, style_decision=None)
             "Comptabilité, administration ou logistique à explorer"
         ]
     }
-    
+
     conseils = conseils_base.get(profil_dominant, ["Continue à explorer tes intérêts"])
-    
+
     # Ajouter conseil basé sur style de décision
     if style_decision:
         style_conseils = {
@@ -1514,7 +1519,7 @@ def generer_conseils_personnalises(profil_dominant, profil, style_decision=None)
         }
         if style_decision in style_conseils:
             conseils.append(style_conseils[style_decision])
-    
+
     return conseils
 
 # Session storage pour les conversations
@@ -1539,19 +1544,19 @@ def get_detailed_profile(session_id):
 def enrich_profile_for_chatbot(profile_data):
     """Enrichir le profil avec des analyses supplémentaires pour le chatbot"""
     enriched = profile_data.copy()
-    
+
     # Ajouter des conseils contextuels
     if enriched.get('riasec_scores'):
         dominant_type = max(enriched['riasec_scores'].items(), key=lambda x: x[1])[0]
         enriched['dominant_analysis'] = generate_dominant_analysis(dominant_type)
-    
+
     # Ajouter des recommandations de formations spécifiques
     if enriched.get('recommendations'):
         enriched['formation_paths'] = generate_formation_paths(enriched['recommendations'])
-    
+
     # Ajouter une évaluation de progression
     enriched['progression_evaluation'] = evaluate_progression_potential(enriched)
-    
+
     return enriched
 
 def generate_dominant_analysis(dominant_type):
@@ -1602,7 +1607,7 @@ def generate_formation_paths(recommendations):
     for metier in recommendations[:3]:
         sector = metier.get('secteur', '')
         niveau = metier.get('niveau', '')
-        
+
         path = {
             'metier': metier['nom'],
             'duree_formation': extract_duration_from_level(niveau),
@@ -1612,7 +1617,7 @@ def generate_formation_paths(recommendations):
             'debouches': f"Secteur {sector} - Demande: Forte"
         }
         paths.append(path)
-    
+
     return paths
 
 def extract_duration_from_level(niveau):
@@ -1668,14 +1673,14 @@ def evaluate_progression_potential(profile):
     """Évaluer le potentiel de progression"""
     score = 0
     recommendations = []
-    
+
     # Évaluer selon les scores RIASEC
     if profile.get('riasec_scores'):
         max_score = max(profile['riasec_scores'].values())
         if max_score >= 4:
             score += 25
             recommendations.append('Profil RIASEC bien défini')
-    
+
     # Évaluer selon le profil PNL
     if profile.get('score_pnl_riasec', 0) >= 70:
         score += 25
@@ -1683,19 +1688,19 @@ def evaluate_progression_potential(profile):
     elif profile.get('score_pnl_riasec', 0) >= 50:
         score += 15
         recommendations.append('Bonne compatibilité PNL-RIASEC')
-    
+
     # Évaluer les compétences linguistiques
     if profile.get('language_skills'):
         good_languages = sum(1 for level in profile['language_skills'].values() if level in ['Bon', 'Excellent'])
         score += min(25, good_languages * 8)
         if good_languages >= 2:
             recommendations.append('Bonnes compétences linguistiques')
-    
+
     # Évaluer la confiance
     if profile.get('confidence_level') in ['Très confiant', 'Confiant']:
         score += 25
         recommendations.append('Bon niveau de confiance en soi')
-    
+
     return {
         'score_total': min(100, score),
         'niveau': 'Excellent' if score >= 80 else 'Bon' if score >= 60 else 'Moyen' if score >= 40 else 'À développer',
@@ -1706,11 +1711,11 @@ def evaluate_progression_potential(profile):
 def api_chat():
     message = request.json.get('message', '').lower()
     session_id = request.json.get('session_id', 'default')
-    
+
     # Vérifier si un profil est disponible pour cette session
     profile_data = get_candidate_history(session_id)
     has_profile = profile_data is not None
-    
+
     # Initialiser la session si elle n'existe pas
     if session_id not in user_sessions:
         user_sessions[session_id] = {
@@ -1718,17 +1723,17 @@ def api_chat():
             'answers': {},
             'conversation_started': False
         }
-    
+
     session = user_sessions[session_id]
-    
+
     # Démarrage de la conversation
     if any(keyword in message for keyword in ['bonjour', 'salut', 'hello', 'ahla', 'salem']) and not session['conversation_started']:
         session['conversation_started'] = True
         bot_response = 'Salut ! 😊 Je suis TE QUAERO, ton assistant pour trouver le métier qui te correspond. On discute tranquillement ensemble ?'
-        
+
         # Sauvegarder la conversation
         save_chatbot_conversation(session_id, message, bot_response, session['step'], session['answers'])
-        
+
         return jsonify({
             'response': bot_response,
             'quick_replies': [
@@ -1738,7 +1743,7 @@ def api_chat():
                 'Commençons'
             ]
         })
-    
+
     # Démarrer l'orientation interactive
     elif any(keyword in message for keyword in ['parfait', 'accord', 'allons', 'commençons', 'métier', 'orientation']) and session['step'] == 0:
         session['step'] = 1
@@ -1750,7 +1755,7 @@ def api_chat():
                 'Peu importe'
             ]
         })
-    
+
     # Question 1: Genre
     elif session['step'] == 1:
         if 'homme' in message or 'garçon' in message:
@@ -1761,7 +1766,7 @@ def api_chat():
             pronoun = 'ma amie'
         else:
             pronoun = 'mon ami(e)'
-        
+
         session['step'] = 2
         return jsonify({
             'response': f'Parfait {pronoun} ! Maintenant, quel âge as-tu ? Ça m\'aide à mieux comprendre où tu en es dans ton parcours.',
@@ -1772,19 +1777,19 @@ def api_chat():
                 '26-35 ans'
             ]
         })
-    
+
     # Question 2: Âge
     elif session['step'] == 2:
         session['answers']['age'] = message
         session['step'] = 3
-        
+
         if '12-15' in message or '16-19' in message:
             age_comment = "D\'accord, tu es encore au collège/lycée ! C\'est le bon moment pour réfléchir à ton avenir."
         elif '20-25' in message:
             age_comment = "Super, tu es dans l\'âge des études ou du premier travail !"
         else:
             age_comment = "Parfait, tu as déjà de l\'expérience dans la vie, ça va nous aider !"
-        
+
         return jsonify({
             'response': f'{age_comment} Et côté études, où en es-tu actuellement ? TE QUAERO s\'adapte à ton niveau !',
             'quick_replies': [
@@ -1795,7 +1800,7 @@ def api_chat():
                 'Déjà diplômé(e)'
             ]
         })
-    
+
     # Question 3: Études
     elif session['step'] == 3:
         session['answers']['education'] = message
@@ -1810,7 +1815,7 @@ def api_chat():
                 'Autre ville'
             ]
         })
-    
+
     # Question 4: Ville
     elif session['step'] == 4:
         session['answers']['ville'] = message
@@ -1826,12 +1831,12 @@ def api_chat():
                 'Business et commerce'
             ]
         })
-    
+
     # Question 5: Passions
     elif session['step'] == 5:
         session['answers']['passion'] = message
         session['step'] = 6
-        
+
         passion_response = ""
         if 'sport' in message:
             passion_response = "Ah un(e) sportif(ve) ! J'adore ça. "
@@ -1845,7 +1850,7 @@ def api_chat():
             passion_response = "Tu es sociable, c'est top ! "
         elif 'business' in message:
             passion_response = "L'esprit entrepreneur, j'aime ! "
-        
+
         return jsonify({
             'response': f'{passion_response}Et sinon, dans ton temps libre, qu\'est-ce que tu aimes faire ? Quels sont tes hobbies, tes activités préférées ?',
             'quick_replies': [
@@ -1857,7 +1862,7 @@ def api_chat():
                 'Voyage et découverte'
             ]
         })
-    
+
     # Question 6: Loisirs
     elif session['step'] == 6:
         session['answers']['loisirs'] = message
@@ -1871,7 +1876,7 @@ def api_chat():
                 'Ça dépend du projet'
             ]
         })
-    
+
     # Question 7: Style de travail
     elif session['step'] == 7:
         session['answers']['style_travail'] = message
@@ -1886,7 +1891,7 @@ def api_chat():
                 'Organisé(e) et méthodique'
             ]
         })
-    
+
     # Question 8: Personnalité
     elif session['step'] == 8:
         session['answers']['personnalite'] = message
@@ -1902,7 +1907,7 @@ def api_chat():
                 'Info et techno'
             ]
         })
-    
+
     # Question 9: Matières
     elif session['step'] == 9:
         session['answers']['matieres'] = message
@@ -1918,7 +1923,7 @@ def api_chat():
                 'Ndirigir équipe'
             ]
         })
-    
+
     # Question 10: Aspirations
     elif session['step'] == 10:
         session['answers']['aspirations'] = message
@@ -1934,18 +1939,18 @@ def api_chat():
                 'Na5le9 7aja jdida'
             ]
         })
-    
+
     # Analyse finale
     elif session['step'] == 11:
         session['answers']['valeurs'] = message
         session['step'] = 12
-        
+
         # Analyser le profil
         analysis = analyze_conversation_profile(session['answers'])
-        
+
         # Sauvegarder l'analyse complète dans la base de données
         save_chatbot_profile_analysis(session_id, session['answers'])
-        
+
         bot_response = f'''Excellent, merci pour cette discussion ! 🎯
 
 D\'après ce que tu m\'as dit, je pense que tu aimerais beaucoup ces métiers :
@@ -1960,10 +1965,10 @@ D\'après ce que tu m\'as dit, je pense que tu aimerais beaucoup ces métiers :
 {analysis['conseil']}
 
 Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions ?'''
-        
+
         # Sauvegarder cette conversation finale
         save_chatbot_conversation(session_id, message, bot_response, session['step'], session['answers'])
-        
+
         return jsonify({
             'response': bot_response,
             'quick_replies': [
@@ -1973,7 +1978,7 @@ Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions
                 'Recommencer le test'
             ]
         })
-    
+
     # Gestion post-analyse
     elif session['step'] >= 12:
         if 'awel métier' in message or 'premier métier' in message:
@@ -1997,13 +2002,13 @@ Tu veux qu\'on parle d\'un métier en particulier ? Ou tu as d\'autres questions
                     'Na3melha men jedid'
                 ]
             })
-    
+
     # Gestion des questions sur le profil existant
     elif has_profile and any(keyword in message for keyword in ['profil', 'mon test', 'mes résultats', 'riasec', 'pnl']):
         if 'explique' in message or 'profil' in message:
             dominant = max(profile_data['riasec_scores'].items(), key=lambda x: x[1])[0] if profile_data.get('riasec_scores') else 'Non défini'
             pnl_score = profile_data.get('score_pnl_riasec', 'Non calculé')
-            
+
             return jsonify({
                 'response': f'''🎯 **Ton Profil Complet TE QUAERO:**
 
@@ -2021,12 +2026,12 @@ Tu veux que je détaille un aspect spécifique ?''',
                     'Plan de formation'
                 ]
             })
-        
+
         elif 'points forts' in message or 'forces' in message:
             if profile_data.get('riasec_scores'):
                 dominant = max(profile_data['riasec_scores'].items(), key=lambda x: x[1])[0]
                 analysis = generate_dominant_analysis(dominant)
-                
+
                 return jsonify({
                     'response': f'''💪 **Tes Points Forts selon TE QUAERO:**
 
@@ -2046,12 +2051,12 @@ Ces atouts font de toi un(e) candidat(e) idéal(e) pour ces domaines !''',
                         'Conseils pratiques'
                     ]
                 })
-        
+
         elif 'métiers' in message or 'rtmc' in message:
             metiers = profile_data.get('recommendations', [])[:3]
             if metiers:
                 metiers_text = '\n'.join([f"• **{m['nom']}** ({m.get('rtmc_code', 'N/A')})\n  {m['description']}\n  Niveau: {m['niveau']}" for m in metiers])
-                
+
                 return jsonify({
                     'response': f'''🏢 **Tes Métiers RTMC Recommandés:**
 
@@ -2066,11 +2071,11 @@ Ces métiers correspondent parfaitement à ton profil analysé !''',
                         'Autres métiers similaires'
                     ]
                 })
-        
+
         elif 'améliorer' in message or 'développer' in message:
             compatibilite = profile_data.get('compatibilite_pnl_riasec', {})
             recommandations = compatibilite.get('recommandations', [])
-            
+
             if recommandations:
                 recommandations_text = '\n'.join(f"• {rec}" for rec in recommandations[:3])
                 return jsonify({
@@ -2089,13 +2094,13 @@ Ces métiers correspondent parfaitement à ton profil analysé !''',
                         'Suivi progression'
                     ]
                 })
-        
+
         elif 'formation' in message or 'plan' in message:
             if profile_data.get('plan_developpement_pnl'):
                 plan = profile_data['plan_developpement_pnl']
                 strategies = plan.get('strategies_apprentissage', [])[:2]
                 conseils = plan.get('conseil_carriere', [])[:2]
-                
+
                 return jsonify({
                     'response': f'''📚 **Ton Plan de Formation PNL Personnalisé:**
 
@@ -2113,7 +2118,7 @@ Ce plan est calibré selon ton profil PNL unique !''',
                         'Commencer maintenant'
                     ]
                 })
-    
+
     # Cas par défaut
     else:
         if has_profile:
@@ -2147,54 +2152,54 @@ def analyze_conversation_profile(answers):
     formations = ""
     conseil = ""
     rtmc_codes = []
-    
+
     # Analyser les passions et personnalité
     passion = answers.get('passion', '').lower()
     personnalite = answers.get('personnalite', '').lower()
     matieres = answers.get('matieres', '').lower()
-    
+
     if 'techno' in passion or 'science' in passion or 'info' in matieres:
         metiers_rtmc = get_metiers_by_rtmc_sector("Technologies de l'information")
         recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
         rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Centres ANETI - Formation informatique (3-6 mois)\n• Gomycode - Développement web (6 mois)\n• Formation bureautique (3 mois)"
         conseil = "Tech tal7a9 barcha selon RTMC ! Formations 9sira bech tla9i khdma b sur3a."
-    
+
     elif 'art' in passion or 'créativ' in personnalite or 'arts' in matieres or 'manuel' in personnalite:
         metiers_rtmc = get_metiers_by_rtmc_sector("Artisanat traditionnel") + get_metiers_by_rtmc_sector("Services à la personne")
         recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
         rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Formation Couture (1-2 ans)\n• CAP Coiffure (1-2 ans)\n• Centres artisanaux"
         conseil = "Ydayk créatives houma atout selon RTMC ! Artisanat fi Tounes fih foras behin."
-    
+
     elif 'gens' in passion or 'social' in personnalite or 'nas' in passion:
         metiers_rtmc = get_metiers_by_rtmc_sector("Commerce de détail") + get_metiers_by_rtmc_sector("Hôtellerie-restauration")
         recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
         rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Formation Vente (3-6 mois)\n• Formation Service client\n• ANETI - Relations clientèle"
         conseil = "Na7iytek social parfait lil métiers service selon RTMC ! Secteur illi tal9a fih khdma."
-    
+
     elif 'sport' in passion or '7araka' in passion:
         metiers_rtmc = get_metiers_by_rtmc_sector("Sécurité privée") + get_metiers_by_rtmc_sector("Commerce de détail")
         recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
         rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Formation coaching (6 mois)\n• Formation vente spécialisée\n• Formation agent sécurité (1-3 mois)"
         conseil = "Ta9tek sportive t9eder t7ellek bibben selon RTMC ! Ibda b formation 9sira."
-    
+
     elif 'techno' in passion or 'manuel' in personnalite or 'ydayya' in passion:
         metiers_rtmc = get_metiers_by_rtmc_sector("Bâtiment et travaux publics") + get_metiers_by_rtmc_sector("Transport et maintenance")
         recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
         rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Formation Électricité (1-2 ans)\n• Formation Plomberie (6 mois-1 an)\n• CNFCPP - Mécanique (1-2 ans)"
         conseil = "Métiers techniques matloubiin barcha selon RTMC ! Bech tkoun 3andek khdma garantie ba3ed formation."
-    
+
     else:
         metiers_rtmc = get_metiers_by_rtmc_sector("Sécurité privée") + get_metiers_by_rtmc_sector("Commerce de détail")
         recommendations = format_rtmc_recommendations(metiers_rtmc[:3])
         rtmc_codes = [m['rtmc_code'] for m in metiers_rtmc[:3]]
         formations = "• Formation sécurité (1-3 mois)\n• Formation vente (3-6 mois)\n• Permis transport (1 mois)"
         conseil = "Bech nla9iw m3a ba3edhna selon RTMC ! Ibda b formation 9sira bech tjarreb illi yo3jbek."
-    
+
     return {
         'recommendations': recommendations,
         'formations': formations,
@@ -2228,11 +2233,11 @@ def get_profile(session_id):
 def update_profile():
     session_id = request.json.get('session_id')
     candidate_info = request.json.get('candidate_info', {})
-    
+
     # Mettre à jour les informations du candidat
     conn = sqlite3.connect('orientation_responses.db')
     cursor = conn.cursor()
-    
+
     try:
         cursor.execute('''
             UPDATE candidate_responses 
@@ -2259,7 +2264,7 @@ def get_chatbot_conversation_history(session_id):
     try:
         conversations = get_chatbot_history(session_id)
         profile_data = get_candidate_history(session_id)
-        
+
         return jsonify({
             'success': True,
             'conversations': conversations,
@@ -2279,7 +2284,7 @@ def get_complete_profile_with_chatbot(session_id):
     try:
         profile_data = get_candidate_history(session_id)
         chatbot_conversations = get_chatbot_history(session_id)
-        
+
         return jsonify({
             'success': True,
             'profile': profile_data,
