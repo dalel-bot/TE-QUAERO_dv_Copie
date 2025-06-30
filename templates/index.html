@@ -3,20 +3,22 @@
 {% block content %}
 <div class="hero-section text-center">
     <div class="container">
-        <h1 class="display-4 mb-4" style="color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">🚀 <span style="color: white;">TE QUAERO</span> - Trouve Ton Métier !</h1>
-        <p class="lead mb-4">✨ L'app qui t'aide à découvrir TA voie professionnelle en Tunisie 🇹🇳</p>
-        <div class="d-flex justify-content-center flex-wrap gap-3 mb-4">
-            <a href="/questionnaire" class="btn btn-warning btn-lg shadow-lg">
+        <h1 class="display-4 mb-4 slide-up" style="color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); animation-delay: 0.2s;">
+            🚀 <span style="color: white; background: linear-gradient(45deg, #fff, #f0f8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">TE QUAERO</span> - Trouve Ton Métier !
+        </h1>
+        <p class="lead mb-4 fade-in" style="animation-delay: 0.4s;">✨ L'app qui t'aide à découvrir TA voie professionnelle en Tunisie 🇹🇳</p>
+        <div class="d-flex justify-content-center flex-wrap gap-3 mb-4 scale-in" style="animation-delay: 0.6s;">
+            <a href="/questionnaire" class="btn btn-warning btn-lg shadow-lg pulse">
                 🎯 <strong>TEST RAPIDE</strong> (5 min)
             </a>
-            <a href="/chat" class="btn btn-success btn-lg shadow-lg">
+            <a href="/chat" class="btn btn-success btn-lg shadow-lg pulse" style="animation-delay: 0.2s;">
                 💬 <strong>CHAT INTELLIGENT</strong>
             </a>
         </div>
-        <div class="badges-container mt-4">
-            <span class="badge bg-light text-dark me-2">🔥 +1000 jeunes orientés</span>
-            <span class="badge bg-light text-dark me-2">⚡ Résultats instantanés</span>
-            <span class="badge bg-light text-dark">🎓 Formations certifiées</span>
+        <div class="badges-container mt-4 fade-in" style="animation-delay: 0.8s;">
+            <span class="badge me-2">🔥 +1000 jeunes orientés</span>
+            <span class="badge me-2">⚡ Résultats instantanés</span>
+            <span class="badge">🎓 Formations certifiées</span>
         </div>
     </div>
 </div>
@@ -24,31 +26,37 @@
 <div class="container my-5">
     <div class="row">
         <div class="col-md-4 mb-4">
-            <div class="card h-100 text-center">
+            <div class="card h-100 text-center feature-card" data-aos="fade-up" data-aos-delay="100">
                 <div class="card-body">
-                    <i class="fas fa-brain fa-3x text-primary mb-3"></i>
-                    <h5 class="card-title">Test Psychotechnique</h5>
-                    <p class="card-text">Découvrez vos aptitudes et préférences professionnelles grâce à notre questionnaire scientifique.</p>
+                    <div class="icon-wrapper mb-3" style="background: var(--primary-gradient); border-radius: 50%; width: 80px; height: 80px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-brain fa-2x" style="color: white;"></i>
+                    </div>
+                    <h5 class="card-title" style="font-weight: 700; color: #333;">Test Psychotechnique</h5>
+                    <p class="card-text" style="color: #666;">Découvrez vos aptitudes et préférences professionnelles grâce à notre questionnaire scientifique.</p>
                     <a href="/questionnaire" class="btn btn-primary">Commencer</a>
                 </div>
             </div>
         </div>
         <div class="col-md-4 mb-4">
-            <div class="card h-100 text-center">
+            <div class="card h-100 text-center feature-card" data-aos="fade-up" data-aos-delay="200">
                 <div class="card-body">
-                    <i class="fas fa-graduation-cap fa-3x text-success mb-3"></i>
-                    <h5 class="card-title">Formations</h5>
-                    <p class="card-text">Explorez les formations disponibles en Tunisie adaptées à votre profil et vos objectifs.</p>
+                    <div class="icon-wrapper mb-3" style="background: var(--success-gradient); border-radius: 50%; width: 80px; height: 80px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-graduation-cap fa-2x" style="color: white;"></i>
+                    </div>
+                    <h5 class="card-title" style="font-weight: 700; color: #333;">Formations</h5>
+                    <p class="card-text" style="color: #666;">Explorez les formations disponibles en Tunisie adaptées à votre profil et vos objectifs.</p>
                     <a href="/formations" class="btn btn-success">Explorer</a>
                 </div>
             </div>
         </div>
         <div class="col-md-4 mb-4">
-            <div class="card h-100 text-center">
+            <div class="card h-100 text-center feature-card" data-aos="fade-up" data-aos-delay="300">
                 <div class="card-body">
-                    <i class="fas fa-briefcase fa-3x text-warning mb-3"></i>
-                    <h5 class="card-title">Offres d'Emploi</h5>
-                    <p class="card-text">Trouvez des opportunités de travail qui correspondent à votre profil et vos compétences.</p>
+                    <div class="icon-wrapper mb-3" style="background: var(--warning-gradient); border-radius: 50%; width: 80px; height: 80px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-briefcase fa-2x" style="color: white;"></i>
+                    </div>
+                    <h5 class="card-title" style="font-weight: 700; color: #333;">Offres d'Emploi</h5>
+                    <p class="card-text" style="color: #666;">Trouvez des opportunités de travail qui correspondent à votre profil et vos compétences.</p>
                     <a href="/emplois" class="btn btn-warning">Voir les offres</a>
                 </div>
             </div>
@@ -56,45 +64,215 @@
     </div>
 </div>
 
-<div class="bg-light py-5">
-    <div class="container text-center">
-        <h2 class="mb-4">Pourquoi Choisir Notre Portail?</h2>
+<div class="py-5" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); position: relative; overflow: hidden;">
+    <div class="container text-center position-relative">
+        <h2 class="mb-5 fade-in" style="font-weight: 700; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Pourquoi Choisir Notre Portail?</h2>
         <div class="row">
-            <div class="col-md-3 mb-3">
-                <i class="fas fa-chart-line fa-2x text-info mb-2"></i>
-                <h6>Analyse Scientifique</h6>
-                <p class="small">Tests basés sur des méthodes psychotechniques éprouvées</p>
+            <div class="col-md-3 mb-4">
+                <div class="feature-item p-4" style="background: var(--glassmorphism); backdrop-filter: blur(20px); border: 1px solid var(--glassmorphism-border); border-radius: var(--border-radius); transition: var(--transition-smooth);">
+                    <div class="icon-container mb-3" style="background: var(--success-gradient); border-radius: 50%; width: 60px; height: 60px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-chart-line fa-lg" style="color: white;"></i>
+                    </div>
+                    <h6 style="font-weight: 600; color: #333;">Analyse Scientifique</h6>
+                    <p class="small text-muted">Tests basés sur des méthodes psychotechniques éprouvées</p>
+                </div>
             </div>
-            <div class="col-md-3 mb-3">
-                <i class="fas fa-map-marked-alt fa-2x text-danger mb-2"></i>
-                <h6>Spécialisé Tunisie</h6>
-                <p class="small">Adapté au marché du travail et formations tunisiennes</p>
+            <div class="col-md-3 mb-4">
+                <div class="feature-item p-4" style="background: var(--glassmorphism); backdrop-filter: blur(20px); border: 1px solid var(--glassmorphism-border); border-radius: var(--border-radius); transition: var(--transition-smooth);">
+                    <div class="icon-container mb-3" style="background: var(--secondary-gradient); border-radius: 50%; width: 60px; height: 60px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-map-marked-alt fa-lg" style="color: white;"></i>
+                    </div>
+                    <h6 style="font-weight: 600; color: #333;">Spécialisé Tunisie</h6>
+                    <p class="small text-muted">Adapté au marché du travail et formations tunisiennes</p>
+                </div>
             </div>
-            <div class="col-md-3 mb-3">
-                <i class="fas fa-users fa-2x text-success mb-2"></i>
-                <h6>Pour les Jeunes</h6>
-                <p class="small">Conçu spécialement pour les 12-35 ans</p>
+            <div class="col-md-3 mb-4">
+                <div class="feature-item p-4" style="background: var(--glassmorphism); backdrop-filter: blur(20px); border: 1px solid var(--glassmorphism-border); border-radius: var(--border-radius); transition: var(--transition-smooth);">
+                    <div class="icon-container mb-3" style="background: var(--warning-gradient); border-radius: 50%; width: 60px; height: 60px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-users fa-lg" style="color: white;"></i>
+                    </div>
+                    <h6 style="font-weight: 600; color: #333;">Pour les Jeunes</h6>
+                    <p class="small text-muted">Conçu spécialement pour les 12-35 ans</p>
+                </div>
             </div>
-            <div class="col-md-3 mb-3">
-                <i class="fas fa-robot fa-2x text-purple mb-2"></i>
-                <h6>IA Conversationnelle</h6>
-                <p class="small">Chatbot intelligent pour vous guider</p>
+            <div class="col-md-3 mb-4">
+                <div class="feature-item p-4" style="background: var(--glassmorphism); backdrop-filter: blur(20px); border: 1px solid var(--glassmorphism-border); border-radius: var(--border-radius); transition: var(--transition-smooth);">
+                    <div class="icon-container mb-3" style="background: var(--primary-gradient); border-radius: 50%; width: 60px; height: 60px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-robot fa-lg" style="color: white;"></i>
+                    </div>
+                    <h6 style="font-weight: 600; color: #333;">IA Conversationnelle</h6>
+                    <p class="small text-muted">Chatbot intelligent pour vous guider</p>
+                </div>
             </div>
         </div>
     </div>
+    
+    <!-- Éléments décoratifs de fond -->
+    <div style="position: absolute; top: 10%; left: 5%; width: 100px; height: 100px; background: radial-gradient(circle, rgba(102,126,234,0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: 15%; right: 10%; width: 150px; height: 150px; background: radial-gradient(circle, rgba(240,147,251,0.1) 0%, transparent 70%); border-radius: 50%;"></div>
 </div>
 <script>
-        // Animation des cartes au survol
+        // JavaScript moderne pour la page d'accueil
         document.addEventListener('DOMContentLoaded', function() {
-            const cards = document.querySelectorAll('.feature-card');
-            cards.forEach(card => {
+            
+            // Animation des cartes principales avec effet de survol amélioré
+            const featureCards = document.querySelectorAll('.feature-card');
+            featureCards.forEach((card, index) => {
+                // Animation d'entrée avec délai
+                setTimeout(() => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(50px)';
+                    card.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                    
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 200);
+
+                // Effet de survol avancé
                 card.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-5px)';
+                    this.style.transform = 'translateY(-15px) scale(1.03)';
+                    this.style.boxShadow = '0 20px 40px rgba(31, 38, 135, 0.4)';
+                    
+                    // Animation de l'icône
+                    const icon = this.querySelector('i');
+                    if (icon) {
+                        icon.style.transform = 'scale(1.2) rotate(5deg)';
+                    }
                 });
+                
                 card.addEventListener('mouseleave', function() {
-                    this.style.transform = 'translateY(0)';
+                    this.style.transform = 'translateY(0) scale(1)';
+                    this.style.boxShadow = '0 8px 32px rgba(31, 38, 135, 0.37)';
+                    
+                    // Retour de l'icône
+                    const icon = this.querySelector('i');
+                    if (icon) {
+                        icon.style.transform = 'scale(1) rotate(0deg)';
+                    }
                 });
             });
+
+            // Animation des éléments de la section avantages
+            const featureItems = document.querySelectorAll('.feature-item');
+            featureItems.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(30px)';
+                item.style.transition = 'all 0.5s ease';
+                
+                // Observer pour déclencher l'animation au scroll
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            setTimeout(() => {
+                                entry.target.style.opacity = '1';
+                                entry.target.style.transform = 'translateY(0)';
+                            }, index * 100);
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                
+                observer.observe(item);
+
+                // Effet de survol pour les éléments
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-10px) scale(1.05)';
+                    this.style.background = 'rgba(255, 255, 255, 0.4)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                    this.style.background = 'var(--glassmorphism)';
+                });
+            });
+
+            // Effet de texte dégradé animé pour le titre principal
+            const mainTitle = document.querySelector('.hero-section h1 span');
+            if (mainTitle) {
+                let gradientPosition = 0;
+                setInterval(() => {
+                    gradientPosition += 2;
+                    mainTitle.style.background = `linear-gradient(45deg, 
+                        hsl(${gradientPosition % 360}, 70%, 80%), 
+                        hsl(${(gradientPosition + 60) % 360}, 70%, 90%), 
+                        hsl(${(gradientPosition + 120) % 360}, 70%, 85%))`;
+                    mainTitle.style.webkitBackgroundClip = 'text';
+                    mainTitle.style.webkitTextFillColor = 'transparent';
+                }, 50);
+            }
+
+            // Animation de compteur pour les badges
+            const badges = document.querySelectorAll('.badge');
+            badges.forEach(badge => {
+                const text = badge.textContent;
+                if (text.includes('+1000')) {
+                    let count = 0;
+                    const target = 1000;
+                    const increment = target / 100;
+                    
+                    const timer = setInterval(() => {
+                        count += increment;
+                        if (count >= target) {
+                            count = target;
+                            clearInterval(timer);
+                        }
+                        badge.innerHTML = `🔥 +${Math.floor(count)} jeunes orientés`;
+                    }, 20);
+                }
+            });
+
+            // Effet de particules interactives au clic
+            document.addEventListener('click', function(e) {
+                for (let i = 0; i < 6; i++) {
+                    const particle = document.createElement('div');
+                    particle.style.cssText = `
+                        position: fixed;
+                        width: 8px;
+                        height: 8px;
+                        background: var(--primary-gradient);
+                        border-radius: 50%;
+                        pointer-events: none;
+                        z-index: 9999;
+                        left: ${e.clientX - 4}px;
+                        top: ${e.clientY - 4}px;
+                        animation: explode 1s ease-out forwards;
+                    `;
+                    document.body.appendChild(particle);
+                    
+                    setTimeout(() => particle.remove(), 1000);
+                }
+            });
+
+            // Style pour l'animation d'explosion
+            const explodeStyle = document.createElement('style');
+            explodeStyle.textContent = `
+                @keyframes explode {
+                    0% {
+                        transform: scale(1) translate(0, 0);
+                        opacity: 1;
+                    }
+                    100% {
+                        transform: scale(0) translate(${Math.random() * 200 - 100}px, ${Math.random() * 200 - 100}px);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(explodeStyle);
+
+            // Ajout d'un curseur personnalisé sur les éléments interactifs
+            const interactiveElements = document.querySelectorAll('.btn, .card, .badge, .feature-item');
+            interactiveElements.forEach(element => {
+                element.addEventListener('mouseenter', function() {
+                    document.body.style.cursor = 'pointer';
+                });
+                element.addEventListener('mouseleave', function() {
+                    document.body.style.cursor = 'default';
+                });
+            });
+
+            console.log('🎉 Page d\'accueil moderne chargée avec succès!');
         });
     </script>
 {% endblock %}
