@@ -10,11 +10,15 @@
     <style>
         .navbar-brand {
             font-weight: bold;
-            color: #ffd700 !important;
+            color: #ffffff !important;
             font-size: 1.5rem;
         }
         .hero-section {
-            background: linear-gradient(135deg, #87ceeb 0%, #ffd700 50%, #4169e1 100%);
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 30%, #06b6d4 70%, #10b981 100%),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><g opacity="0.1"><path d="M100 300c0-55 45-100 100-100s100 45 100 100-45 100-100 100-100-45-100-100z" fill="white"/><path d="M400 200c0-33 27-60 60-60s60 27 60 60-27 60-60 60-60-27-60-60z" fill="white"/><path d="M700 350c0-44 36-80 80-80s80 36 80 80-36 80-80 80-80-36-80-80z" fill="white"/><path d="M900 150c0-25 20-45 45-45s45 20 45 45-20 45-45 45-45-20-45-45z" fill="white"/><circle cx="150" cy="150" r="3" fill="white"/><circle cx="350" cy="450" r="4" fill="white"/><circle cx="650" cy="100" r="2" fill="white"/><circle cx="950" cy="400" r="3" fill="white"/><path d="M200 400l100-50 80 30 120-40" stroke="white" stroke-width="1" fill="none" opacity="0.3"/><path d="M500 250l80 60 90-30 70 20" stroke="white" stroke-width="1" fill="none" opacity="0.3"/></g></svg>');
+            background-blend-mode: overlay;
+            background-size: cover;
+            background-position: center;
             color: white;
             padding: 100px 0;
             position: relative;
@@ -27,7 +31,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><circle cx="20" cy="10" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="5" r="1" fill="rgba(255,255,255,0.1)"/></svg>');
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><g opacity="0.15"><circle cx="20" cy="10" r="2" fill="white"/><circle cx="80" cy="5" r="1" fill="white"/><circle cx="50" cy="15" r="1.5" fill="white"/><path d="M10 8l15 5 20-3 15 2" stroke="white" stroke-width="0.5" fill="none"/></g></svg>');
             animation: float 20s ease-in-out infinite;
         }
         @keyframes float {
